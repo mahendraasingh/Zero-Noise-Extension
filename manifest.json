@@ -27,3 +27,31 @@
     {
       "resources": [
         "feed/feed.html",
+        "feed/feed.css",
+        "feed/feed.js",
+        "feed/watch.html",
+        "feed/watch.css",
+        "feed/watch.js",
+        "dashboard/index.html"
+      ],
+      "matches": ["https://www.youtube.com/*"]
+    }
+  ],
+  "options_ui": {
+    "page": "dashboard/index.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "Open Zero Noise",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
