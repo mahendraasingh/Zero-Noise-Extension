@@ -131,3 +131,135 @@ export function normalizeSettings(raw = {}) {
       ...(raw.filters && typeof raw.filters === 'object' ? raw.filters : {}),
       keywordBlocklist: Array.isArray(raw.filters?.keywordBlocklist)
         ? raw.filters.keywordBlocklist
+        : [],
+      blockedChannels: Array.isArray(raw.filters?.blockedChannels)
+        ? raw.filters.blockedChannels
+        : []
+    },
+    feed: {
+      ...DEFAULT_FEED_SETTINGS,
+      ...(raw.feed && typeof raw.feed === 'object' ? raw.feed : {})
+    }
+  };
+}
+
+/**
+ * Reads all CleanTube settings from `chrome.storage.sync`.
+ */
+export async function getSettings(syncArea) {
+  const area = getSyncArea(syncArea);
+  const raw = await area.get(null);
+  const settings = normalizeSettings(raw);
+
+  if (!syncArea && typeof chrome !== 'undefined' && chrome.storage?.local) {
+    const localRes = await chrome.storage.local.get(LOCAL_KEYS.CHANNELS);
+    if (Array.isArray(localRes[LOCAL_KEYS.CHANNELS])) {
+      settings.channels = localRes[LOCAL_KEYS.CHANNELS];
+    }
+  }
+
+  return settings;
+}
+
+let syncWriteQueue = Promise.resolve();
+
+function enqueueSyncWrite(task) {
+  const run = syncWriteQueue.then(task);
+  syncWriteQueue = run.catch(() => {});
+  return run;
+}
+
+async function saveSettingsInternal(settings, syncArea) {
+  const area = getSyncArea(syncArea);
+  const normalized = normalizeSettings({
+    ...settings,
+    channels: undefined // normalized below via direct assignment
+  });
+  normalized.channels = Array.isArray(settings.channels) ? settings.channels : [];
+
+  const useLocalForChannels = !syncArea && typeof chrome !== 'undefined' && chrome.storage?.local;
+  const existing = await area.get(null);
+  const oldChunkKeys = Object.keys(existing).filter(
+    (key) => key.startsWith(CHANNELS_CHUNK_PREFIX) || key === CHANNELS_META_KEY || key === 'channels'
+  );
+
+  if (useLocalForChannels) {
+    await chrome.storage.local.set({ [LOCAL_KEYS.CHANNELS]: normalized.channels });
+    if (oldChunkKeys.length > 0) {
+      await area.remove(oldChunkKeys);
+    }
+    await area.set({
+      version: normalized.version,
+      groups: normalized.groups,
+      filters: normalized.filters,
+      feed: normalized.feed
+    });
+    return normalized;
+  }
+
+  const channelPayload = encodeChunkedChannels(normalized.channels);
+  const newChunkKeys = new Set(Object.keys(channelPayload));
+  const keysToRemove = oldChunkKeys.filter((k) => !newChunkKeys.has(k));
+
+  if (keysToRemove.length > 0) {
+    await area.remove(keysToRemove);
+  }
+
+  await area.set({
+    version: normalized.version,
+    groups: normalized.groups,
+    filters: normalized.filters,
+    feed: normalized.feed,
+    ...channelPayload
+  });
+
+  return normalized;
+}
+
+/**
+ * Saves full settings to `chrome.storage.sync`, cleaning up stale channel chunks.
+ */
+export async function saveSettings(settings, syncArea) {
+  return enqueueSyncWrite(() => saveSettingsInternal(settings, syncArea));
+}
+
+/**
+ * Ensures default settings exist on first install without overwriting existing user data.
+ */
+export async function initDefaultSettings(syncArea) {
+  const area = getSyncArea(syncArea);
+  const existing = await area.get(['version', 'groups', 'filters', 'feed']);
+  if (existing.version === undefined) {
+    return saveSettings(structuredClone(DEFAULT_SETTINGS), area);
+  }
+  return getSettings(area);
+}
+
+/**
+ * Applies a pure updater function to current settings and persists the result.
+ */
+export async function updateSettings(updater, syncArea) {
+  return enqueueSyncWrite(async () => {
+    const current = await getSettings(syncArea);
+    const next = await updater(structuredClone(current));
+    return saveSettingsInternal(next, syncArea);
+  });
+}
+
+/**
+ * Adds a resolved channel if its `id` is not already saved.
+ */
+export async function addChannel(channel, syncArea) {
+  if (!channel || !channel.id) {
+    throw new Error('Channel object must include a valid id.');
+  }
+
+  let added = false;
+  const updated = await updateSettings((settings) => {
+    const exists = settings.channels.some((c) => c.id === channel.id);
+    if (exists) {
+      return settings;
+    }
+
+    const groupId = channel.group || 'uncategorized';
+    if (!settings.groups.some((g) => g.id === groupId)) {
