@@ -263,3 +263,135 @@ export async function addChannel(channel, syncArea) {
 
     const groupId = channel.group || 'uncategorized';
     if (!settings.groups.some((g) => g.id === groupId)) {
+      settings.groups.push({
+        id: groupId,
+        name: channel.groupName || groupId,
+        enabled: true
+      });
+    }
+
+    settings.channels.push({
+      id: channel.id,
+      name: channel.name || channel.id,
+      handle: channel.handle || '',
+      avatar: channel.avatar || '',
+      group: groupId,
+      addedAt: channel.addedAt || new Date().toISOString()
+    });
+    added = true;
+    return settings;
+  }, syncArea);
+
+  return { settings: updated, added };
+}
+
+/**
+ * Removes a channel by its `UC...` channel ID.
+ */
+export async function removeChannel(channelId, syncArea) {
+  return updateSettings((settings) => {
+    settings.channels = settings.channels.filter((c) => c.id !== channelId);
+    return settings;
+  }, syncArea);
+}
+
+/**
+ * Updates fields on an existing channel (e.g., group assignment or refreshed metadata).
+ */
+export async function updateChannel(channelId, patch, syncArea) {
+  return updateSettings((settings) => {
+    settings.channels = settings.channels.map((c) =>
+      c.id === channelId ? { ...c, ...patch, id: c.id } : c
+    );
+    return settings;
+  }, syncArea);
+}
+
+/**
+ * Reads cached feed data from `chrome.storage.local`.
+ */
+export async function getFeedCache(localArea) {
+  const area = getLocalArea(localArea);
+  const res = await area.get(LOCAL_KEYS.FEED_CACHE);
+  return res[LOCAL_KEYS.FEED_CACHE] || { videosByChannel: {}, lastFetchedAt: 0, errors: {} };
+}
+
+/**
+ * Writes cached feed data to `chrome.storage.local`.
+ */
+export async function saveFeedCache(cache, localArea) {
+  const area = getLocalArea(localArea);
+  await area.set({ [LOCAL_KEYS.FEED_CACHE]: cache });
+  return cache;
+}
+
+/**
+ * Reads the watched-videos map `{ [videoId]: timestamp }` from `chrome.storage.local`.
+ */
+export async function getWatchedVideos(localArea) {
+  const area = getLocalArea(localArea);
+  const res = await area.get(LOCAL_KEYS.WATCHED_VIDEOS);
+  return res[LOCAL_KEYS.WATCHED_VIDEOS] || {};
+}
+
+/**
+ * Marks or unmarks a video as watched in `chrome.storage.local`.
+ */
+export async function setVideoWatched(videoId, watched = true, localArea) {
+  const area = getLocalArea(localArea);
+  const map = await getWatchedVideos(area);
+  if (watched) {
+    map[videoId] = Date.now();
+  } else {
+    delete map[videoId];
+  }
+  await area.set({ [LOCAL_KEYS.WATCHED_VIDEOS]: map });
+  return map;
+}
+
+async function getLocalMap(key, localArea) {
+  const area = getLocalArea(localArea);
+  const res = await area.get(key);
+  return res[key] || {};
+}
+
+async function setLocalMapFlag(key, videoId, enabled, localArea) {
+  const area = getLocalArea(localArea);
+  const map = await getLocalMap(key, area);
+  if (enabled) {
+    map[videoId] = Date.now();
+  } else {
+    delete map[videoId];
+  }
+  await area.set({ [key]: map });
+  return map;
+}
+
+export function getLikedVideos(localArea) {
+  return getLocalMap(LOCAL_KEYS.LIKED_VIDEOS, localArea);
+}
+
+export function setVideoLiked(videoId, liked = true, localArea) {
+  return setLocalMapFlag(LOCAL_KEYS.LIKED_VIDEOS, videoId, liked, localArea);
+}
+
+export function getWatchLater(localArea) {
+  return getLocalMap(LOCAL_KEYS.WATCH_LATER, localArea);
+}
+
+export function setVideoWatchLater(videoId, saved = true, localArea) {
+  return setLocalMapFlag(LOCAL_KEYS.WATCH_LATER, videoId, saved, localArea);
+}
+
+/**
+ * Subscribes to sync settings changes. Returns an unsubscribe function.
+ */
+export function onSettingsChanged(callback) {
+  const listener = (changes, areaName) => {
+    if (areaName === 'sync' || (areaName === 'local' && LOCAL_KEYS.CHANNELS in changes)) {
+      callback(changes);
+    }
+  };
+  chrome.storage.onChanged.addListener(listener);
+  return () => chrome.storage.onChanged.removeListener(listener);
+}
