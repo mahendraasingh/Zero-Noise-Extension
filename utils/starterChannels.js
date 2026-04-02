@@ -597,3 +597,202 @@ export const STARTER_CHANNELS = [
   },
   {
     "id": "UCf4tGwyNQGyFWX3F-9rUk9A",
+    "name": "Prompt Engineering",
+    "handle": "@promptengineering",
+    "avatar": "https://yt3.googleusercontent.com/iAnpPyEBzUVgI_QkXUUd7mAMyn0hzUoCH-p8zoj48HY0oNxzAN8FoExPcgQ9PhvQNLTea-mG2A=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCIg2taLnC9X6LRP1k3kukOA",
+    "name": "Stephen G. Pope",
+    "handle": "@StephenGPope",
+    "avatar": "https://yt3.googleusercontent.com/wwfa2vJ6IdbmKQRI9dhAxS-si7-D9-T67KCIW6FcIxcmkXB3OchH0oWEYoXbSeS1iIUUadRtPw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCR9j1jqqB5Rse69wjUnbYwA",
+    "name": "All About AI",
+    "handle": "@AllAboutAI",
+    "avatar": "https://yt3.googleusercontent.com/1Ze8bvp3DQZIwuXsV1xaoW5aCUUEU359xP85SW1ffCK6zPPsFcX4oZ83lhe6-fdWweMDtyGGO_c=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCtatfZMf-8EkIwASXM4ts0A",
+    "name": "AssemblyAI",
+    "handle": "@AssemblyAI",
+    "avatar": "https://yt3.googleusercontent.com/YHyQgH7xkI1_t_vyVwlhkrb62nNrni9I8tKa8B3iojipUXENXTS_j_3E3RXYAgdfNBqg8NiK5w=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCZ7x7yDBbEFCGztD8BYvRhA",
+    "name": "Greylock",
+    "handle": "@GreylockVC",
+    "avatar": "https://yt3.googleusercontent.com/E2l4tkU9ThKDtZ-DVvLlda88g0fMNplbDJpo6Zf-HqHoRPkQ2FzILzpmZchR_Lw0SexCS3q9SLk=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UC9cn0TuPq4dnbTY-CBsm8XA",
+    "name": "a16z",
+    "handle": "@a16z",
+    "avatar": "https://yt3.googleusercontent.com/hkiO7UAtALrbqOcewo4CIrbd0j8XDeWttKkdtihfX1emeV4iUMwjIe1KKn4zd6wT2OOwANDnIA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCWrF0oN6unbXrWsTN7RctTw",
+    "name": "Sequoia Capital",
+    "handle": "@sequoiacapital",
+    "avatar": "https://yt3.googleusercontent.com/uCN-D7KzMQY-Ti-xTsNAwilXVFFMYjEBRju_mXrR22HUYxJZjVZgP_SnamO9KbPo2XN-nE3O-A=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCctkeBNtFIOn7Yl_9TTj_4w",
+    "name": "Stanford eCorner",
+    "handle": "@ecorner",
+    "avatar": "https://yt3.googleusercontent.com/FrI08KCkMoaluAWywjkFSsvH-OHkgIddunJo5sqMppgBDmWpgkRtELsWb0kqe1lUVwOahYaBTQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCf0PBRjhf0rF8fWBIxTuoWA",
+    "name": "20VC with Harry Stebbings",
+    "handle": "@20VC",
+    "avatar": "https://yt3.googleusercontent.com/Du3wg7EZp9LaKFfVcOuKbEn0xFPryiiQgGQ9sJ9u11UCOmAAhp_5g9x9w1Fux5ijjfqb0COq=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UC6t1O76G0jYXOAoYCm153dA",
+    "name": "Lenny's Podcast",
+    "handle": "@LennysPodcast",
+    "avatar": "https://yt3.googleusercontent.com/Wk7-4UW17JqDXgVWDiE7s1gJxDkt_UwNa2oNw8OYRwc9deiCv2V2fFAdNgByDi0K9AAF0YMj=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UC_oji6l_-xwhmZqCxRGuAXw",
+    "name": "First Round Capital",
+    "handle": "@FirstRoundCapital",
+    "avatar": "https://yt3.googleusercontent.com/yQvdhNoZSG0GS8umBpW1cAWTqAOBnqlWMi4Emtkej4eUwZXIyjMCA9G9iV5kuzkFBcSq6gsh9A=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCNP3yGdhP7pGHgcwwZgioWQ",
+    "name": "N (Nana777)",
+    "handle": "@NFX",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_khPnWYUp-dxg1F2gsL3wk29t_PHTJEMW0Ta1E1QsydsOo=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCKuHAxZoh99t8uyPQhoDR3A",
+    "name": "Bessemer Venture Partners",
+    "handle": "@BessemerVenturePartners",
+    "avatar": "https://yt3.googleusercontent.com/fMqwe5qhKEAyVgbgUagnts9CFt1-YeqHZ9LRZ_8605ZTmys3rKlY9bgwcgBzFSy9mLP1yab2=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCwB3HiWejAkml1UZ0Qo2bFg",
+    "name": "Startup Grind",
+    "handle": "@StartupGrind",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kymUjk3MtueNcO50L-lNKGngEQZLwVLnWhc7ZUVcZwjSM=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCYOU289oQio3E7jerlJP5Jg",
+    "name": "Founders podcast",
+    "handle": "@founderspodcast",
+    "avatar": "https://yt3.googleusercontent.com/m5Obc1r8lMimkMYxGlakWPA2UJYYYU1t9pj0yiIrYJ_cRR_quHN7WyCLMpx_CeOD0CpJIRuNCg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCwOILzAcxK5CM2M7oRBuWSg",
+    "name": "SaaStr AI",
+    "handle": "@Saastr",
+    "avatar": "https://yt3.googleusercontent.com/NE2Cn8QjHQqzT5pToF-x9-2nVZyWeCtgSFZo949ZZu9WPpBtm-NyjTuks_A-AODm6diwBzlKCA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCwBTFE_6Bsb_EtmXlW2aTlg",
+    "name": "Lightspeed",
+    "handle": "@lightspeedvp",
+    "avatar": "https://yt3.googleusercontent.com/HGlYMGgJFBVitsbcIVoJajV5b8lQ3MoY4s_2HvYWXu6L4ak-iLNQHx7hUiPTvK0ZyyVdHiEtrak=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCSHZKyawb77ixDdsGog4iWA",
+    "name": "Lex Fridman",
+    "handle": "@lexfridman",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_ljfMy9kUR1PH9VRf-XsTsPqFMgORC_zodOQVEAm4hx36lC=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCXl4i9dYBrFOabk0xGmbkRA",
+    "name": "Dwarkesh Patel",
+    "handle": "@DwarkeshPatel",
+    "avatar": "https://yt3.googleusercontent.com/lG-z7sTfhFIW2Ne1oXMHvXMXyZSaA02_I17gUel0GAEj7OypsSHQ7PE91Vp4bTbpm3PTIAWJdko=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCSI7h9hydQ40K5MJHnCrQvw",
+    "name": "No Priors: AI, Machine Learning, Tech, & Startups",
+    "handle": "@NoPriorsPodcast",
+    "avatar": "https://yt3.googleusercontent.com/HQXIpkLms_iVMi_Ob5Cie3PNcZ3smOT7HeNLIAWvBO-lZMdiax2N5LH1blWMxUtMrJCcXyNZ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCD_QdidoWBtQy4fbOkHrWPQ",
+    "name": "miilinks",
+    "handle": "@marclou",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kqIEzoTFd_f432O5cp188Z4tWFR3HsMv7XPdGdy0U=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCyaN6mg5u8Cjy2ZI4ikWaug",
+    "name": "My First Million",
+    "handle": "@MyFirstMillionPod",
+    "avatar": "https://yt3.googleusercontent.com/BZUEtMBQyhsDlobpQl4esoPOLwz1uh_B8M5QsxWoGAaEpHkTnWhsqH5tukqBXrTEo-50UYwB0A=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCSw5U1MuzDED2Nvlx9m65-Q",
+    "name": "@levelsio",
+    "handle": "@levelsio",
+    "avatar": "https://yt3.googleusercontent.com/kArVQWThHo21uCBmS2gE4_2GLHu--ReS_f8TTPVzB-5BNuyjN4W5xwKtbyMaVDkbF9Zj-VPVEws=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UChhw6DlKKTQ9mYSpTfXUYqA",
+    "name": "Starter Story",
+    "handle": "@starterstory",
+    "avatar": "https://yt3.googleusercontent.com/FbXXhP5yCeqnwGyq6X10dcS7I-_C2BHslNRpLSIRZ5RqzvNdG9X7l8znHQ7fKcXxfGkjpzDMlg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCo_5aqNg5993LS9LdFN2mQQ",
+    "name": "designjoy",
+    "handle": "@designjoy",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kEGxYTEXKiNMha5TXO8ObCQeOg9iYRYaqN2ACXOzTj=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCPjNBjflYl0-HQtUvOx0Ibw",
+    "name": "Greg Isenberg",
+    "handle": "@GregIsenberg",
+    "avatar": "https://yt3.googleusercontent.com/5wiiTxMamM0NnCmGOt0iJ6eoVRmFLNIGF-BEiTZ_AVqaS02YIxAsB-2XY6xwLCUWQfoENG1MHKo=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCWXYDYv5STLk-zoxMP2I1Lw",
+    "name": "Dan Koe",
+    "handle": "@DanKoeTalks",
+    "avatar": "https://yt3.googleusercontent.com/B4XuOHeo6s6XAbi85LUXK70itVCivYf63Bw5u1gHz-HmN2-cmgbVvAM_B8j2SAzxtbeYJT4RfA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCF2v8v8te3_u4xhIQ8tGy1g",
+    "name": "Noah Kagan",
+    "handle": "@noahkagan",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_lEFPqTwyBwOrggOCPOGGnEyJ6s_SwGRPS150L8ZniCl1M=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCUyDOdBWhC1MCxEjC46d-zw",
+    "name": "Alex Hormozi",
+    "handle": "@AlexHormozi",
+    "avatar": "https://yt3.googleusercontent.com/4To_zqG1x2hAszdNGNtYaNGxDOPoPA77fDlQTnLZ7ehDBCH0piv5XetKK_DAe7Uk3PY8odSCI98=s900-c-k-c0x00ffffff-no-rj",
