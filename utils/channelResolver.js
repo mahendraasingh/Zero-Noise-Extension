@@ -112,3 +112,117 @@ export function parseChannelInput(rawInput) {
     if (first.startsWith('@')) {
       return {
         kind: 'handle',
+        channelId: '',
+        handle: first,
+        fetchUrl: `https://www.youtube.com/${first}`
+      };
+    }
+
+    if (first === 'channel' && segments[1] && CHANNEL_ID_RE.test(segments[1])) {
+      return {
+        kind: 'channelId',
+        channelId: segments[1],
+        handle: '',
+        fetchUrl: `https://www.youtube.com/channel/${segments[1]}`
+      };
+    }
+
+    if ((first === 'c' || first === 'user') && segments[1]) {
+      return {
+        kind: 'legacyPath',
+        channelId: '',
+        handle: '',
+        fetchUrl: `https://www.youtube.com/${first}/${segments[1]}`
+      };
+    }
+
+    // Custom root URL like youtube.com/SomeChannel
+    return {
+      kind: 'legacyPath',
+      channelId: '',
+      handle: '',
+      fetchUrl: `https://www.youtube.com/${first}`
+    };
+  }
+
+  // 4. Bare handle without @ (no spaces, no slashes, no dots)
+  if (/^[A-Za-z0-9._-]{3,60}$/.test(trimmed)) {
+    const handle = `@${trimmed}`;
+    return {
+      kind: 'handle',
+      channelId: '',
+      handle,
+      fetchUrl: `https://www.youtube.com/${handle}`
+    };
+  }
+
+  throw new Error('Unrecognized format. Paste a channel URL, @handle, or UC... channel ID.');
+}
+
+/**
+ * Extracts channel metadata from a YouTube channel HTML document.
+ */
+export function parseChannelHtml(html, fallback = {}) {
+  if (!html || typeof html !== 'string') {
+    throw new Error('Empty response received from YouTube.');
+  }
+
+  // Check for YouTube consent gate or bot-block page
+  if (
+    html.includes('consent.youtube.com') &&
+    !html.includes('channelMetadataRenderer') &&
+    !html.includes('rel="canonical"')
+  ) {
+    throw new Error('YouTube returned a consent page; try pasting the UC... channel ID directly.');
+  }
+
+  // 1. Extract channel ID in priority order to avoid picking up featured/related channels
+  const idPatterns = [
+    /<link[^>]+rel=["']canonical["'][^>]+href=["']https?:\/\/(?:www\.)?youtube\.com\/channel\/(UC[A-Za-z0-9_-]{22})["']/i,
+    /<link[^>]+type=["']application\/rss\+xml["'][^>]+channel_id=(UC[A-Za-z0-9_-]{22})/i,
+    /<meta[^>]+itemprop=["']identifier["'][^>]+content=["'](UC[A-Za-z0-9_-]{22})["']/i,
+    /"externalId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/,
+    /"channelId"\s*:\s*"(UC[A-Za-z0-9_-]{22})"/
+  ];
+
+  let channelId = fallback.channelId || '';
+  for (const re of idPatterns) {
+    const match = html.match(re);
+    if (match?.[1] && CHANNEL_ID_RE.test(match[1])) {
+      channelId = match[1];
+      break;
+    }
+  }
+
+  if (!channelId || !CHANNEL_ID_RE.test(channelId)) {
+    throw new Error('Could not find a valid YouTube channel ID on that page.');
+  }
+
+  // 2. Extract channel title / name
+  const namePatterns = [
+    /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i,
+    /<meta[^>]+itemprop=["']name["'][^>]+content=["']([^"']+)["']/i,
+    /"channelMetadataRenderer"\s*:\s*\{[^}]*?"title"\s*:\s*"((?:[^"\\]|\\.)+)"/
+  ];
+
+  let name = '';
+  for (const re of namePatterns) {
+    const match = html.match(re);
+    if (match?.[1]) {
+      name = re.source.includes('channelMetadataRenderer')
+        ? unescapeJsonString(match[1])
+        : decodeHtmlEntities(match[1]);
+      break;
+    }
+  }
+
+  if (!name) {
+    const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/i);
+    if (titleMatch?.[1]) {
+      name = decodeHtmlEntities(titleMatch[1]).replace(/\s*-\s*YouTube\s*$/i, '').trim();
+    }
+  }
+
+  // 3. Extract avatar URL
+  const avatarPatterns = [
