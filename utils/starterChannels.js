@@ -198,3 +198,202 @@ export const STARTER_CHANNELS = [
   },
   {
     "id": "UCZCFT11CWBi3MHNlGf019nw",
+    "name": "Abdul Bari",
+    "handle": "@abdul_bari",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mp0uj33BBfZ18_r1ZZxHHXMrfCvrVUzMmhe8tj7BAqlQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCJihyK0A38SZ6SdJirEdIOw",
+    "name": "Gate Smashers",
+    "handle": "@GateSmashers",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mZfqpNqtGLksLQfMbW7UVFgub_poGNE-YU_RAoV_NdUII=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCcefcZRL2oaA_uBNeo5UOWg",
+    "name": "Y Combinator",
+    "handle": "@ycombinator",
+    "avatar": "https://yt3.googleusercontent.com/dGyATx87Fp_s1nZvnupUFSnMqbAPZ6nqRby9Esk1m6YE41iBq-9Z8iGoIgHTCT9SiDBUpP2V=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCsQoiOrh7jzKmE8NBofhTnQ",
+    "name": "Varun Mayya",
+    "handle": "@VarunMayya",
+    "avatar": "https://yt3.googleusercontent.com/ay7v4Wq0rVbojc_glLjXt4hZSiar_SjG13NQVX4ZLyO2N9VjKeY7FvpNatDFOaS6Z4oucci8=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCnC8SAZzQiBGYVSKZ_S3y4Q",
+    "name": "Nikhil Kamath",
+    "handle": "@nikhil.kamath",
+    "avatar": "https://yt3.googleusercontent.com/XGYri31DcKi98pan5DYErwHPuPSQbUX97DpRzp-652rpXvrXuokR_YJrSdm6LJJORJkTvL7kBF0=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCzwCEE_PchiBULMnAJqhGVg",
+    "name": "Raj Shamani",
+    "handle": "@rajshamani",
+    "avatar": "https://yt3.googleusercontent.com/qSVJkhoSs6lw5cNMsZAJ8ZAk1pxiewDb_gLtnzOsyM5TWQ6YggQj0eBetOLSxFuJqgxsyQ73NA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCH1O_Hg_DJEUpThWFEiMpMg",
+    "name": "The Neon Show",
+    "handle": "@TheNeonShow",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_lIu7bafhDNp9X2_aYKGafKm0S2izwEuxYL0qQcLvx8OEM=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCkJdc_Ti6mW-SpYvpX8UxeA",
+    "name": "Z47 Moments",
+    "handle": "@Z47_vc",
+    "avatar": "https://yt3.googleusercontent.com/nb57atOH6DpcAVxjDocIun0vewVp3QcLd8NL2gu7R1olHyi8KUkW9rHbTLvcS92aa69amXTZYjY=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCGWNaThUaqoSGSEJxTWpmfQ",
+    "name": "Peak XV",
+    "handle": "@PeakXVPartners",
+    "avatar": "https://yt3.googleusercontent.com/tlJ0rs-J_-sBVs26fqJh3uNIcyPPg3g-TskMtEoeIrhC3wggiJ9qiwslUS_D3J3h9pYM5ZyUbA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCOu85KXcYcEClNAeiKrDA6Q",
+    "name": "Indian Silicon Valley by Jivraj Singh Sachar",
+    "handle": "@IndianSiliconValley",
+    "avatar": "https://yt3.googleusercontent.com/O6TFhAfCBDntOKBaVBiWVfLWykP4VCNx7KJb6clRW8Pi4b-CtxrvRvuOg4JCGmEGF6WwyCx1=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UC9pxOEHrjsl7YKBSc7sl_KQ",
+    "name": "YourStory",
+    "handle": "@yourstorytv",
+    "avatar": "https://yt3.googleusercontent.com/eJBeHLZiiU0PaDrLNrPg2PDW6KcrIEO9fkRhPxH68YrGkmkWAzIr1wQ09oYHxNERboh8Btzqaw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCQpk4isGpLvfE_riTJc9jHA",
+    "name": "Inc42",
+    "handle": "@Inc42",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_lod01_O_rSBsuGK_4QqWbdQ-PSQMvi8rh6IuOp3a_kenk=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCnpekFV93kB1O0rVqEKSumg",
+    "name": "Backstage with Millionaires",
+    "handle": "@backstagewithmillionaires",
+    "avatar": "https://yt3.googleusercontent.com/iGMDHlh1-92QNmPNjTmWqmKHH2ATCosOh6vj6Wn_JSnq7Fzi9HPsbHHFPNvd66Z4ImbudRYWPvg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCKZozRVHRYsYHGEyNKuhhdA",
+    "name": "Think School",
+    "handle": "@ThinkSchool",
+    "avatar": "https://yt3.googleusercontent.com/9BhJtkvh3GjjLqtve2o-CKZJPb79ZEwjoqag9JznlIywBimKTeIfpVQMyrnTIYoXXQOm2hY9nA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCUUlw3anBIkbW9W44Y-eURw",
+    "name": "Zero1 by Zerodha",
+    "handle": "@Zero1byZerodha",
+    "avatar": "https://yt3.googleusercontent.com/QKV4joKhA8EsXI6xL24pcvH9B-YOX1EWikKXyH5AHGQBtXjZpp-JwLkGYIdMaHmBnZDFGfneZy0=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCD_kZLtQyxUcmwLsRhb6ymQ",
+    "name": "pongsodemoi",
+    "handle": "@upekkha",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mvIQzHpscz6IQJT0KnB86y6DF9f4tIY5cawr1cn90xWAxG=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCY6N8zZhs2V7gNTUxPuKWoQ",
+    "name": "Ishan Sharma",
+    "handle": "@IshanSharma7390",
+    "avatar": "https://yt3.googleusercontent.com/XfVYXUxqtn3KYNa47anz9Uu7wC7n2KnxMJuEA2VW4qNdTQ0HqfUfV0oRL_7CbHw5Fbw1dcCA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCRzYN32xtBf3Yxsx5BvJWJw",
+    "name": "warikoo",
+    "handle": "@warikoo",
+    "avatar": "https://yt3.googleusercontent.com/Xmf5LtdlD2A7hOScjvc0nh87d1YfbfF458lN7Ot5T1a1CQePP6vNEmhZuj0x0TSz-37DBMzUsw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCMVGOgVL6OJyoxWFN1pmLCw",
+    "name": "Blume Ventures",
+    "handle": "@BlumeVenturesIN",
+    "avatar": "https://yt3.googleusercontent.com/zhrWgXS4Rql-qG5LPg7EnxsiMn-nQ6f9Gt9dmE-_Switq9Hx62KN6tF4jhQ3AZS937UCN9kthQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UClYrOdwtSPoxMibo1K9VBsg",
+    "name": "Accel in India",
+    "handle": "@Accel_India",
+    "avatar": "https://yt3.googleusercontent.com/x-ay7tabHr2V2rdetelcY6nPk1MjHlZhCu-k9_EYfCV4imZm8WxpnV9Qx2g2Fw3lvafY_OcOHQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCpFso-HjvvhThOUb4MWJowA",
+    "name": "AIBoomi (formerly SaaSBoomi)",
+    "handle": "@TheAIBoomi",
+    "avatar": "https://yt3.googleusercontent.com/BDI-QVwEgDVTgQcFyVczjHqjAWtpB5kuCKXq10q2csvxLd04LYbMrD6cMoHrtzYjtNtbiDjkKA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCIVl4K2afJgLJv0b2ToTs_g",
+    "name": "GrowthX",
+    "handle": "@GrowthX",
+    "avatar": "https://yt3.googleusercontent.com/Yw3yRYhbOoEFPlWc72w64XxTstvHIZMVVWUnEWcXHV9bqiId3hnbc0M4HZWKMMD67z7_HGR3=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UConVfxXodg78Tzh5nNu85Ew",
+    "name": "Welch Labs",
+    "handle": "@WelchLabs",
+    "avatar": "https://yt3.googleusercontent.com/2iLVDebIe8qFdyAjY48p8XVZYmIA4umizNlZNmURd7q2OOWJLDBD5qQjlLZTUnkehcMIqEHfDw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCkkhmBWfS7pILYIk0izkc3A",
+    "name": "This Week in Startups",
+    "handle": "@startups",
+    "avatar": "https://yt3.googleusercontent.com/1zOu8vTXSzTb3i9P8aagQWBsN0IlJf5D55ZbkchxkYU7SOygpOexCVJ84fZ7IS9_-c2MpWkuvA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCm_WkN0wg49-eG4SymAQ_4g",
+    "name": "Harvard Innovation Labs",
+    "handle": "@Harvardilab",
+    "avatar": "https://yt3.googleusercontent.com/7vcUUfWuM_G9oRpHbXrTStYzMc7DqkRjv3LskAbrKEAW5tbCPaWxDElmOAcuX0Vs-DYYtlqxaw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "startups-vc"
+  },
+  {
+    "id": "UCwgKmJM4ZJQRJ-U5NjvR2dg",
+    "name": "george hotz archive",
+    "handle": "@geohotarchive",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_k9vyXyp1KBxWPktN6zB-Y4OKiWnICXHFLqRAYeN5qYxhU=s900-c-k-c0x00ffffff-no-rj",
+    "group": "science-tech"
+  },
+  {
+    "id": "UCfzlCWGWYyIQ0aLC5w48gBQ",
+    "name": "sentdex",
+    "handle": "@sentdex",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mWT-3HaBiihhDy3TGYNqjZt-OP8PivU_lMUjdhwntZ2LM=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCZHmQk67mSJgfCCTn7xBfew",
+    "name": "Yannic Kilcher",
+    "handle": "@YannicKilcher",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nqmmpWC-iPIeVF4grbJGcGmoWyYX0E6_PFGITlKv7jTMrh=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCtAcpQcYerN8xxZJYTfWBMw",
+    "name": "Umar Jamil",
+    "handle": "@umarjamilai",
+    "avatar": "https://yt3.googleusercontent.com/prohEQLNtch3TRelWvLjr9aoUMBecNtLHqwO7WYlY0uM1yRP_69aa-gxINvsghoUyi2GvPJRv5w=s900-c-k-c0x00ffffff-no-rj",
