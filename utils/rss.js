@@ -138,3 +138,142 @@ export async function fetchChannelFeed(channel, fetchImpl = globalThis.fetch) {
 
     try {
       const response = await fetchImpl(rssUrl, fetchOpts);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} fetching RSS for ${channel.name || channel.id}`);
+      }
+      const xml = await response.text();
+      return parseRssXml(xml, channel);
+    } catch (err) {
+      lastError = err;
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 250));
+      }
+    }
+  }
+
+  throw lastError;
+}
+
+/**
+ * Fetches RSS feeds for all provided channels with bounded concurrency.
+ * Never rejects if individual channels fail; records per-channel errors instead.
+ */
+export async function fetchAllChannelFeeds(
+  channels,
+  { concurrency = 5, fetchImpl = globalThis.fetch } = {}
+) {
+  const videosByChannel = {};
+  const errors = {};
+  const queue = Array.isArray(channels) ? [...channels] : [];
+
+  if (queue.length === 0) {
+    return { videosByChannel, errors, lastFetchedAt: Date.now() };
+  }
+
+  const workerCount = Math.min(Math.max(1, concurrency), queue.length);
+
+  async function worker() {
+    while (queue.length > 0) {
+      const channel = queue.shift();
+      if (!channel) break;
+      try {
+        const parsed = await fetchChannelFeed(channel, fetchImpl);
+        videosByChannel[channel.id] = parsed.videos;
+      } catch (err) {
+        errors[channel.id] = {
+          channelName: channel.name || channel.id,
+          message: err instanceof Error ? err.message : String(err)
+        };
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+
+  return {
+    videosByChannel,
+    errors,
+    lastFetchedAt: Date.now()
+  };
+}
+
+/**
+ * Parses a duration string like "12:07" or "1:04:22" into seconds.
+ */
+export function parseDurationTextToSeconds(text) {
+  if (!text || typeof text !== 'string') return null;
+  const parts = text.trim().split(':').map((p) => Number.parseInt(p, 10));
+  if (parts.some((n) => !Number.isFinite(n) || n < 0)) return null;
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  return null;
+}
+
+/**
+ * Parses view text like "1,234,567 views" or "18.1M views" into an integer.
+ */
+export function parseViewsText(text) {
+  if (!text || typeof text !== 'string') return null;
+  const cleaned = text.replace(/views?/i, '').trim().replace(/,/g, '');
+  const match = cleaned.match(/^([\d.]+)\s*([KMB])?$/i);
+  if (!match) return null;
+  const num = Number.parseFloat(match[1]);
+  if (!Number.isFinite(num)) return null;
+  const mult = { K: 1e3, M: 1e6, B: 1e9 }[(match[2] || '').toUpperCase()] || 1;
+  return Math.round(num * mult);
+}
+
+/**
+ * Estimates a millisecond timestamp from relative publish text (e.g. "3 weeks ago").
+ */
+export function parseRelativeTimeToMs(text, nowMs = Date.now()) {
+  if (!text || typeof text !== 'string') return 0;
+  const m = text.match(/(\d+)\s+(second|minute|hour|day|week|month|year)s?\s+ago/i);
+  if (!m) return 0;
+  const val = Number.parseInt(m[1], 10);
+  const unit = m[2].toLowerCase();
+  const unitMs = {
+    second: 1000,
+    minute: 60 * 1000,
+    hour: 3600 * 1000,
+    day: 86400 * 1000,
+    week: 7 * 86400 * 1000,
+    month: 30 * 86400 * 1000,
+    year: 365 * 86400 * 1000
+  }[unit];
+  return unitMs ? nowMs - val * unitMs : 0;
+}
+
+export function extractBalancedJson(source, marker) {
+  const idx = source.indexOf(marker);
+  if (idx === -1) return null;
+  const start = source.indexOf('{', idx);
+  if (start === -1) return null;
+
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+
+  for (let i = start; i < source.length; i++) {
+    const ch = source[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch === '\\') {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (ch === '"') {
+      inString = true;
+    } else if (ch === '{') {
+      depth += 1;
+    } else if (ch === '}') {
+      depth -= 1;
+      if (depth === 0) {
+        try {
+          return JSON.parse(source.slice(start, i + 1));
+        } catch {
