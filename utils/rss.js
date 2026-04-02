@@ -417,3 +417,142 @@ export async function fetchChannelVideosEnriched(
   const pages = await Promise.all(
     urls.map(async (url) => {
       try {
+        const opts = {
+          method: 'GET',
+          credentials: 'omit',
+          headers: { Accept: 'text/html,application/xhtml+xml' }
+        };
+        if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+          opts.signal = AbortSignal.timeout(8000);
+        }
+        const res = await fetchImpl(url, opts);
+        if (!res.ok) return [];
+        const html = await res.text();
+        return parseChannelVideosHtml(html, channel);
+      } catch {
+        return [];
+      }
+    })
+  );
+
+  return mergeChannelVideos(rssVideos, pages.flat());
+}
+
+/**
+ * Parses YouTube's /results?search_query=... HTML into ranked video results.
+ */
+export function parseYouTubeSearchHtml(html, nowMs = Date.now()) {
+  if (!html || typeof html !== 'string') return [];
+
+  const initialData =
+    extractBalancedJson(html, 'var ytInitialData =') ||
+    extractBalancedJson(html, 'window["ytInitialData"] =') ||
+    extractBalancedJson(html, '"ytInitialData":');
+
+  if (!initialData) return [];
+
+  const renderers = collectVideoRenderers(initialData);
+  const seen = new Set();
+  const videos = [];
+
+  for (const r of renderers) {
+    const videoId = r.videoId;
+    if (!videoId || seen.has(videoId)) continue;
+    seen.add(videoId);
+
+    const title =
+      r.title?.runs?.map((run) => run.text).join('') ||
+      r.title?.simpleText ||
+      '';
+    if (!title) continue;
+
+    const navUrl = r.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url || '';
+    const overlayStyle = r.thumbnailOverlays?.find(
+      (o) => o.thumbnailOverlayTimeStatusRenderer?.style
+    )?.thumbnailOverlayTimeStatusRenderer?.style;
+    const isShort = /\/shorts\//i.test(navUrl) || overlayStyle === 'SHORTS';
+
+    const lengthText =
+      r.lengthText?.simpleText ||
+      r.thumbnailOverlays?.find((o) => o.thumbnailOverlayTimeStatusRenderer)?.thumbnailOverlayTimeStatusRenderer?.text?.simpleText ||
+      '';
+    const durationSeconds = parseDurationTextToSeconds(lengthText);
+
+    const ownerRun =
+      r.ownerText?.runs?.[0] ||
+      r.longBylineText?.runs?.[0] ||
+      r.shortBylineText?.runs?.[0] ||
+      null;
+    const channelName = ownerRun?.text || 'YouTube';
+    const channelId =
+      ownerRun?.navigationEndpoint?.browseEndpoint?.browseId || '';
+    const channelUrl =
+      ownerRun?.navigationEndpoint?.commandMetadata?.webCommandMetadata?.url || '';
+    const channelHandleMatch = channelUrl.match(/\/(@[^/?#]+)/);
+    const channelHandle = channelHandleMatch?.[1] || '';
+
+    const avatarThumbs =
+      r.channelThumbnailSupportedRenderers?.channelThumbnailWithLinkRenderer?.thumbnail?.thumbnails || [];
+    let channelAvatar = avatarThumbs[avatarThumbs.length - 1]?.url || '';
+    if (channelAvatar.startsWith('//')) {
+      channelAvatar = `https:${channelAvatar}`;
+    }
+
+    const viewText = r.viewCountText?.simpleText || r.shortViewCountText?.simpleText || '';
+    const views = parseViewsText(viewText);
+
+    const publishedText = r.publishedTimeText?.simpleText || '';
+    const publishedMs = parseRelativeTimeToMs(publishedText, nowMs);
+
+    const thumbs = r.thumbnail?.thumbnails || [];
+    let thumbnail =
+      thumbs[thumbs.length - 1]?.url ||
+      `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/hqdefault.jpg`;
+    if (thumbnail.startsWith('//')) {
+      thumbnail = `https:${thumbnail}`;
+    }
+
+    videos.push({
+      id: videoId,
+      channelId,
+      channelName,
+      channelHandle,
+      channelAvatar,
+      title,
+      url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+      watchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+      thumbnail,
+      publishedAt: '',
+      publishedText,
+      publishedMs,
+      isShort,
+      views,
+      durationSeconds
+    });
+  }
+
+  return videos;
+}
+
+/**
+ * Queries YouTube's public search page using YouTube's search algorithm.
+ */
+export async function searchYouTubeVideos(query, fetchImpl = globalThis.fetch) {
+  const cleanQuery = String(query || '').trim();
+  if (!cleanQuery) return [];
+
+  const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery)}`;
+  const response = await fetchImpl(searchUrl, {
+    method: 'GET',
+    headers: {
+      Accept: 'text/html,application/xhtml+xml'
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`YouTube search returned HTTP ${response.status}.`);
+  }
+
+  const html = await response.text();
+  return parseYouTubeSearchHtml(html);
+}
