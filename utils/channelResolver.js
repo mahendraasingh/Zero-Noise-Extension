@@ -1,0 +1,114 @@
+/**
+ * Resolves a YouTube channel URL, @handle, or UC... channel ID into
+ * structured channel metadata ({ id, name, handle, avatar, url })
+ * by fetching and parsing the public YouTube channel page (no API key).
+ */
+
+const CHANNEL_ID_RE = /^UC[A-Za-z0-9_-]{22}$/;
+const CHANNEL_ID_IN_TEXT_RE = /UC[A-Za-z0-9_-]{22}/;
+
+/**
+ * Decodes common HTML entities and numeric character references.
+ */
+export function decodeHtmlEntities(str) {
+  if (!str) return '';
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10)));
+}
+
+/**
+ * Unescapes JSON string escape sequences (such as \u0026 or \/).
+ */
+function unescapeJsonString(str) {
+  if (!str) return '';
+  try {
+    return JSON.parse(`"${str.replace(/"/g, '\\"')}"`);
+  } catch {
+    return str.replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+  }
+}
+
+/**
+ * Parses raw user input (channel URL, @handle, or UC... channel ID)
+ * into a canonical fetch target.
+ */
+export function parseChannelInput(rawInput) {
+  const trimmed = (rawInput || '').trim();
+  if (!trimmed) {
+    throw new Error('Please enter a YouTube channel URL, @handle, or channel ID.');
+  }
+
+  // 1. Direct UC... channel ID
+  if (CHANNEL_ID_RE.test(trimmed)) {
+    return {
+      kind: 'channelId',
+      channelId: trimmed,
+      handle: '',
+      fetchUrl: `https://www.youtube.com/channel/${trimmed}`
+    };
+  }
+
+  // 2. @handle (or bare handle without spaces/slashes)
+  if (trimmed.startsWith('@')) {
+    const cleanHandle = trimmed.split(/[/?#]/)[0];
+    if (cleanHandle.length < 2) {
+      throw new Error('Invalid @handle.');
+    }
+    return {
+      kind: 'handle',
+      channelId: '',
+      handle: cleanHandle,
+      fetchUrl: `https://www.youtube.com/${cleanHandle}`
+    };
+  }
+
+  // 3. URL (with or without protocol)
+  const looksLikeUrl =
+    /^https?:\/\//i.test(trimmed) ||
+    /^(?:www\.|m\.)?youtube\.com\//i.test(trimmed);
+
+  if (looksLikeUrl) {
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    let parsed;
+    try {
+      parsed = new URL(withProtocol);
+    } catch {
+      throw new Error('Invalid URL format.');
+    }
+
+    const host = parsed.hostname.toLowerCase();
+    if (!host.endsWith('youtube.com')) {
+      throw new Error('URL must be a youtube.com channel link.');
+    }
+
+    // RSS feed URL: /feeds/videos.xml?channel_id=UC...
+    const feedChannelId = parsed.searchParams.get('channel_id');
+    if (feedChannelId && CHANNEL_ID_RE.test(feedChannelId)) {
+      return {
+        kind: 'channelId',
+        channelId: feedChannelId,
+        handle: '',
+        fetchUrl: `https://www.youtube.com/channel/${feedChannelId}`
+      };
+    }
+
+    const segments = parsed.pathname.split('/').filter(Boolean);
+    if (segments.length === 0) {
+      throw new Error('Please paste a specific channel URL, not the YouTube homepage.');
+    }
+
+    const first = segments[0];
+
+    if (first === 'watch' || first === 'shorts' || first === 'playlist' || first === 'results') {
+      throw new Error('Please paste a channel URL, @handle, or UC... channel ID (not a video/search link).');
+    }
+
+    if (first.startsWith('@')) {
+      return {
+        kind: 'handle',
