@@ -796,3 +796,202 @@ export const STARTER_CHANNELS = [
     "name": "Alex Hormozi",
     "handle": "@AlexHormozi",
     "avatar": "https://yt3.googleusercontent.com/4To_zqG1x2hAszdNGNtYaNGxDOPoPA77fDlQTnLZ7ehDBCH0piv5XetKK_DAe7Uk3PY8odSCI98=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UC-b3c7kxa5vU-bnmaROgvog",
+    "name": "The Futur",
+    "handle": "@thefutur",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nMoHSipNGFS_Uw9P3Rp69VUaDKBIqPY3-rmCJdHQwXTpw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCNRlzk0c4DrMT_jd5sue9EQ",
+    "name": "Danny Postma",
+    "handle": "@dannypostmaa",
+    "avatar": "https://yt3.googleusercontent.com/MctbmzsPowmoYo029Z4o88ZkqhO9RCeWi8iE3vl-VEVvU3fTi0f7w8BZEAT_TP4ZjibKBvI62Q=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCroeMSea_O-xfgDvgbJGVQA",
+    "name": "MicroConf",
+    "handle": "@MicroConf",
+    "avatar": "https://yt3.googleusercontent.com/Sa4O2n6iR0GMKLDWlRhZASdG_FjPRndwQU1QCOiOPFvB2h40xsfJPCWSmkgM-8nIvKaXec_jt98=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCSsdHkvFx8oqGiHkOL7FMWg",
+    "name": "Jason Carman",
+    "handle": "@JasonCarman",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_ktf9w-_Y-Ykk2WaCOrvRvto-DqwRfZrCwkWm-etOgO-lhcHcpTYkUtyPAuK6d42C4TAw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCMo28ATCDU0Kn9dpilAF79Q",
+    "name": "Simon Høiberg",
+    "handle": "@SimonHoiberg",
+    "avatar": "https://yt3.googleusercontent.com/6sPvd33C6i7oO7_VM7YpN9gVMg-Aok0tAyEvo2CLyfitW0x7zhvCfE7vOp1ZV4jCyVyc60hz3w=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCHoBKQDRkJcOY2BO47q5Ruw",
+    "name": "Rob Walling",
+    "handle": "@RobWalling",
+    "avatar": "https://yt3.googleusercontent.com/LtTjtL973aAhgesTYdDl0ezELYkLsG3c77-Z8FxmvLnnSAMPNl2c5jsv8zgEC6OuG5i27QAP=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCUseoG3kofRLS6WoUaL_15w",
+    "name": "TK Kader",
+    "handle": "@TKKader",
+    "avatar": "https://yt3.googleusercontent.com/IVdQXr-gpFsfZ94paU3OE8pLe4NOnHF8JCfF6iyHY5nORzT6A4Z02-hjuv_tXf-aN8OPE4EATVM=s900-c-k-c0x00ffffff-no-rj",
+    "group": "business-growth"
+  },
+  {
+    "id": "UCIftlCAyhF8R1WnsgPPjI6Q",
+    "name": "yes it me its verity",
+    "handle": "@t3dotgg",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kXRxGz3EeeVfoAoCw1YhrP0g9fu3Y3Uoxwqb-6BmwDnSMC0FVt53SPN1RST3W8v-Reng=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCUyeluBRhGPCW4rPe_UvBZQ",
+    "name": "The PrimeTime",
+    "handle": "@ThePrimeTimeagen",
+    "avatar": "https://yt3.googleusercontent.com/Eu_xR4JfLlrruwj1lrmfDiOpe8GARBs8M0hgQ6NsGhQ0qC8S-po9HEHw1W21sPN2BHO6EHXrSwM=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCsBjURrPoezykLs9EqgamOA",
+    "name": "Fireship",
+    "handle": "@Fireship",
+    "avatar": "https://yt3.googleusercontent.com/3fPNbkf_xPyCleq77ZhcxyeorY97NtMHVNUbaAON_RBDH9ydL4hJkjxC8x_4mpuopkB8oI7Ct6Y=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCXgGY0wkgOzynnHvSEVmE3A",
+    "name": "Hitesh Choudhary",
+    "handle": "@HiteshCodeLab",
+    "avatar": "https://yt3.googleusercontent.com/arHIKjc6JTqF_b4QJKPHhQC_Jr8q0XfI7LEpJ0-VuiI0ZRz9xFNz94TWl4CLOcozLx-iAhV_=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UC29ju8bIPH5as8OGnQzwJyA",
+    "name": "Traversy Media",
+    "handle": "@TraversyMedia",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mLysKc36lc_FVk2j777olWvLOjgDz6NCNGdiQBnAKRENM=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCZgt6AzoyjslHTC9dz0UoTw",
+    "name": "ByteByteGo",
+    "handle": "@ByteByteGo",
+    "avatar": "https://yt3.googleusercontent.com/ZDRUyBUwc2WXZzvNKP9VS9myI6Mg2puQLaWyp4hibRu-owlsasZ3DVNGSQJwzO1IU-tqoMiGgdc=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCJZv4d5rbIKd4QHMPkcABCw",
+    "name": "Kevin Powell",
+    "handle": "@KevinPowell",
+    "avatar": "https://yt3.googleusercontent.com/gABekKWtQFmLIjVuhKwoPfd9nIRxAPPhyymO3XaOCc9wko28S9R_8CO125NFjZToZuLlSyfdrak=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UC_ML5xP23TOWKUcc-oAE_Eg",
+    "name": "Hussein Nasser",
+    "handle": "@hnasr",
+    "avatar": "https://yt3.googleusercontent.com/wdZxAigelIgebOT-NlWwVnvOijYuHttaa5jSpCuxlYajSEbfp75dVPSItmer-6jCrKACKChheAE=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCAQIyLXYgNmAyvL2kc_09fA",
+    "name": "Olivier Larose",
+    "handle": "@olivierlarose1",
+    "avatar": "https://yt3.googleusercontent.com/rN8CVAXHTUIWco0HHnWA2XbVYynYOIZg1lvIibcIhglASOFyczyUFRIy2HGeaFeUulzDObvZXw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCvjgXvBlbQiydffZU7m1_aw",
+    "name": "The Coding Train",
+    "handle": "@TheCodingTrain",
+    "avatar": "https://yt3.googleusercontent.com/jx7pgOZeAW4tzBUOW3WVTCi8_RJEWZkJS4AiThnYvoS8TaL5zPwOk0gqBftyya9EMhOm80Yhgw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCmXmlB4-HJytD7wek0Uo97A",
+    "name": "JavaScript Mastery",
+    "handle": "@javascriptmastery",
+    "avatar": "https://yt3.googleusercontent.com/ek0JxMA0h1uXpnYKFL_dYo1ny3LWzAuLwGvaqQwb9Qh2oEQJIPNEPjDrY9yKsvMmIrq_Ooq_=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UC8butISFwT-Wl7EV0hUK0BQ",
+    "name": "freeCodeCamp.org",
+    "handle": "@freecodecamp",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_lGRc-05M2OoE1ejQdxeFhyP7OkJg9h4Y-7CK_5je3QqFI=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UC5DNytAJ6_FISueUfzZCVsw",
+    "name": "Code with Ania Kubów",
+    "handle": "@aniakubow",
+    "avatar": "https://yt3.googleusercontent.com/CALIyblKHLncjzU4Fx4WmdC1vDhZTBTBosbYJI5DsWJVHXrtlftBhzn681EmvUjGViePBN-GrsI=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCmEzz-dPBVrsy4ZluSsYHDg",
+    "name": "Hyperplexed",
+    "handle": "@Hyperplexed",
+    "avatar": "https://yt3.googleusercontent.com/QQAaP3W0d1nHAlrbNrUlTjEoECkXhbpoVUs63MKG6B4ZezlD0pt5HMcf-3yMS2MWvLDNrGB47Q=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCj1VqrHhDte54oLgPG4xpuQ",
+    "name": "Stuff Made Here",
+    "handle": "@StuffMadeHere",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_mzfzJ9E1WEzyt1YlPXemHOwGBBnVCKzXva_mzmS5qqMg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "science-tech"
+  },
+  {
+    "id": "UCVyRiMvfUNMA1UPlDPzG5Ow",
+    "name": "DesignCourse",
+    "handle": "@DesignCourse",
+    "avatar": "https://yt3.googleusercontent.com/ieTt1p2twEf4cz0vhOtB-0UXPN4vk9-8HM8OqxcX8sRU3nm5Di8sohyFOvxR3M-pN_bo4rnL=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UCFbNIlppjAuEX4znoulh0Cw",
+    "name": "Web Dev Simplified",
+    "handle": "@WebDevSimplified",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nO3F7DfVXaf6wsHPS_hF327ggeWUCwZSELb5DCWBL1aw=s900-c-k-c0x00ffffff-no-rj",
+    "group": "engineering"
+  },
+  {
+    "id": "UC9-y-6csu5WGm29I7JiwpnA",
+    "name": "Computerphile",
+    "handle": "@Computerphile",
+    "avatar": "https://yt3.googleusercontent.com/ebHMyRfch3u2UTZN1WQJDp9J5U7o38T_WnGkd2QhAIQwBgvozdaOCOnfDMtngtoHWutJvLl4i0c=s900-c-k-c0x00ffffff-no-rj",
+    "group": "science-tech"
+  },
+  {
+    "id": "UCS0N5baNlQWJCUrhCEo8WlA",
+    "name": "Ben Eater",
+    "handle": "@BenEater",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kzQ9Fabth3QHyk1YLRHA62goVPgxJdd68G0CPIs0tU3A=s900-c-k-c0x00ffffff-no-rj",
+    "group": "science-tech"
+  },
+  {
+    "id": "UCY1kMZp36IQSyNx_9h4mpCg",
+    "name": "Mark Rober",
+    "handle": "@MarkRober",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_ksXY2REjZ6gYKSgnWT5jC_zT9mX900vyFtVinR8KbHww=s900-c-k-c0x00ffffff-no-rj",
+    "group": "science-tech"
+  },
+  {
+    "id": "UC4QZ_LsYcvcq7qOsOhpAX4A",
+    "name": "ColdFusion",
+    "handle": "@ColdFusion",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kJwvwnCgY68LsHj4YSaut8tOgK_RzFsiwaOhN13FWrwb8=s900-c-k-c0x00ffffff-no-rj",
+    "group": "science-tech"
+  }
+];
