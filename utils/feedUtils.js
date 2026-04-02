@@ -113,3 +113,118 @@ export function buildFeedItems({
 
   const blockedChannelIds = new Set(
     (filters.blockedChannels || []).map((b) => (typeof b === 'string' ? b : b.id))
+  );
+  const keywords = (filters.keywordBlocklist || [])
+    .map((k) => String(k).trim().toLowerCase())
+    .filter(Boolean);
+
+  const isSingleChannelMode =
+    navMode === 'home' && (Boolean(channelFilter) || channels.length === 1);
+  const liftLimits = isSingleChannelMode || navMode !== 'home';
+
+  const videosPerChannel = liftLimits
+    ? Infinity
+    : Math.max(1, Number(feedCfg.videosPerChannel) || 15);
+
+  const maxAgeDays = liftLimits ? 0 : Number(feedCfg.maxAgeDays ?? 30);
+  const cutoffMs = maxAgeDays > 0 ? nowMs - maxAgeDays * 86400 * 1000 : 0;
+  const query = searchQuery.trim().toLowerCase();
+
+  const items = [];
+
+  for (const channel of channels) {
+    if (blockedChannelIds.has(channel.id)) continue;
+    if (channelFilter && channel.id !== channelFilter) continue;
+
+    const chGroup = channel.group || 'uncategorized';
+    if (!channelFilter && navMode === 'home') {
+      if (groupFilter === 'all') {
+        if (enabledGroupIds.size > 0 && !enabledGroupIds.has(chGroup)) continue;
+      } else if (chGroup !== groupFilter) {
+        continue;
+      }
+    }
+
+    const rawVideos = cache?.videosByChannel?.[channel.id] || [];
+    const sortedChannelVideos = [...rawVideos].sort(
+      (a, b) => (b.publishedMs || 0) - (a.publishedMs || 0)
+    );
+
+    let keptForChannel = 0;
+    for (const video of sortedChannelVideos) {
+      if (keptForChannel >= videosPerChannel) break;
+      if (filters.blockShorts && video.isShort) continue;
+      if (cutoffMs > 0 && video.publishedMs && video.publishedMs < cutoffMs) continue;
+
+      const titleLower = (video.title || '').toLowerCase();
+      if (keywords.length > 0 && keywords.some((kw) => titleLower.includes(kw))) {
+        continue;
+      }
+
+      const watchedAt = watchedMap[video.id] || 0;
+      const isWatched = Boolean(watchedAt);
+      const likedAt = likedMap[video.id] || 0;
+      const savedAt = watchLaterMap[video.id] || 0;
+
+      if (navMode === 'history') {
+        if (!isWatched) continue;
+      } else if (navMode === 'liked') {
+        if (!likedAt) continue;
+      } else if (navMode === 'watchLater') {
+        if (!savedAt) continue;
+      } else if (hideWatched && isWatched) {
+        continue;
+      }
+
+      if (query) {
+        const hay = `${video.title || ''} ${channel.name || video.channelName || ''}`.toLowerCase();
+        if (!hay.includes(query)) continue;
+      }
+
+      keptForChannel += 1;
+      items.push({
+        ...video,
+        channelName: channel.name || video.channelName || channel.id,
+        channelAvatar: channel.avatar || '',
+        channelGroupId: chGroup,
+        channelGroupName: groupNameById.get(chGroup) || chGroup,
+        isWatched,
+        watchedAt,
+        likedAt,
+        savedAt
+      });
+    }
+  }
+
+  if (navMode === 'history') {
+    items.sort((a, b) => (b.watchedAt || 0) - (a.watchedAt || 0));
+    return items;
+  }
+  if (navMode === 'liked') {
+    items.sort((a, b) => (b.likedAt || 0) - (a.likedAt || 0));
+    return items;
+  }
+  if (navMode === 'watchLater') {
+    items.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    return items;
+  }
+
+  const sortOrder = sortOverride || feedCfg.sortOrder || 'newest';
+  if (sortOrder === 'popular') {
+    items.sort((a, b) => {
+      const viewDiff = (b.views || 0) - (a.views || 0);
+      if (viewDiff !== 0) return viewDiff;
+      return (b.publishedMs || 0) - (a.publishedMs || 0);
+    });
+  } else if (sortOrder === 'byChannel') {
+    items.sort((a, b) => {
+      const nameCmp = (a.channelName || '').localeCompare(b.channelName || '');
+      if (nameCmp !== 0) return nameCmp;
+      return (b.publishedMs || 0) - (a.publishedMs || 0);
+    });
+  } else {
+    items.sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0));
+  }
+
+  return items;
+}
