@@ -397,3 +397,203 @@ export const STARTER_CHANNELS = [
     "name": "Umar Jamil",
     "handle": "@umarjamilai",
     "avatar": "https://yt3.googleusercontent.com/prohEQLNtch3TRelWvLjr9aoUMBecNtLHqwO7WYlY0uM1yRP_69aa-gxINvsghoUyi2GvPJRv5w=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCcIXc5mJsHVYTZR1maL5l9w",
+    "name": "DeepLearningAI",
+    "handle": "@Deeplearningai",
+    "avatar": "https://yt3.googleusercontent.com/QDYCsnNWFqHR1CyOEqJ1W0QYDWjsipDl6srXGxTEV6-1-MMNTlE-_i2rwfAtjUR9EcSs1M9V=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCYO_jab_esuFRV4b17AJtAw",
+    "name": "3Blue1Brown",
+    "handle": "@3blue1brown",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_nFzZFPLxPZRHcE3SSwzdrbuWqfoWYwLAu0_2iO6blQYAU=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCtYLUTtgS3k1Fg4y5tAhLbw",
+    "name": "StatQuest with Josh Starmer",
+    "handle": "@statquest",
+    "avatar": "https://yt3.googleusercontent.com/Lzc9YzCKTkcA1My5A5pbsqaEtOoGc0ncWpCJiOQs2-0win3Tjf5XxmDFEYUiVM9jOTuhMjGs=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCNJ1Ymd5yFuUPtn21xtRbbw",
+    "name": "AI Explained",
+    "handle": "@aiexplained-official",
+    "avatar": "https://yt3.googleusercontent.com/GFuvgO3IZvs5XkYOxyLoWQto2lyY6-7Ob-7sfZRyoann4eBgvBMxuGgSVU1cvBgRCgAn41St7g=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UC_CzsS7UTjcxJ-xXp1ftxtA",
+    "name": "Sebastian Raschka",
+    "handle": "@SebastianRaschka",
+    "avatar": "https://yt3.googleusercontent.com/WDMhk87M1UCdfKbYeOwXaYeUg5_8d7kuMOPKVI8f2schrd1L8M8Si3POxWtbZEZSqlDjX6BQxg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCX7Y2qWriXpqocG97SFW2OQ",
+    "name": "Jeremy Howard",
+    "handle": "@howardjeremyp",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_maSRoVAUctQahWii3GNr05TDUtG-HcKM-rsHpm_rm33IU=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCbfYPyITQ-7l4upoX8nvctg",
+    "name": "Two Minute Papers",
+    "handle": "@TwoMinutePapers",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_ljAkSpv16cJNUsE_rI1X-Kz9s78w1WNojUga-aZ1uVzEQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCj8shE7aIn4Yawwbo2FceCQ",
+    "name": "Aleksa Gordić - The AI Epiphany",
+    "handle": "@TheAIEpiphany",
+    "avatar": "https://yt3.googleusercontent.com/l1NVJ0vkHLYwpnrB0Wq9mUiHgMXypZeOFvBW49wToZxST8cC6QJi2MeqtdyozvxmtWvqFxRJdBs=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCkzW5JSFwvKRjXABI-UTAkQ",
+    "name": "Aladdin Persson",
+    "handle": "@AladdinPersson",
+    "avatar": "https://yt3.googleusercontent.com/YIRIRDqnS-va4f_Epe-46QCUSjiatyxb_wsiFSzthPQSBs9AVmSvg9ApFgQDpyh_Pc-7ITU-8Q=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCgfe2ooZD3VJPB6aJAnuQng",
+    "name": "bycloud",
+    "handle": "@bycloudAI",
+    "avatar": "https://yt3.googleusercontent.com/1umpkXgsEDP_RNqyWO-22q3rFYaf73ldv4ewpqbEEwL3zPIBhVRLVVxYICVoMbGqspldBLXVmlg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCgBncpylJ1kiVaPyP-PZauQ",
+    "name": "Luis Serrano Academy",
+    "handle": "@SerranoAcademy",
+    "avatar": "https://yt3.googleusercontent.com/ksK0A4M7Y7FYaASCJvOo7gcVYsx38FcK30aj7CTEwMjTlrPCgNPaj4S9Hvg2TEE5r_2dCXxHB9k=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCawZsQWqfGSbCI5yjkdVkTA",
+    "name": "Matthew Berman",
+    "handle": "@matthew_berman",
+    "avatar": "https://yt3.googleusercontent.com/1X83USLZjNCWy21jOEP9rhsLujx6airwI-ANVsBhWMoErFuUkbx6-tDBjM-OAaIwxDv8MoUlHUk=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UC55ODQSvARtgSyc8ThfiepQ",
+    "name": "Sam Witteveen",
+    "handle": "@samwitteveenai",
+    "avatar": "https://yt3.googleusercontent.com/e_RPj4GPULtytcX-hBDLfczyrnig7FRdICa8BjtvaR1GRUs4BlaXBghqrUipqgjkyOdSpu1IJA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCrXSVX9a1mj8l0CMLwKgMVw",
+    "name": "AI Jason",
+    "handle": "@AIJasonZ",
+    "avatar": "https://yt3.googleusercontent.com/86g-eIpeFGtk4pcng5YfuVcOv72Ot3x3cOuSN44ty2cJ8rqBiOHDzmP34SMpRXRQiqQOuGpJkA=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UC_x36zCEGilGpB1m-V4gmjg",
+    "name": "IndyDevDan",
+    "handle": "@indydevdan",
+    "avatar": "https://yt3.googleusercontent.com/BMf5YUX1T-_JNAeS6bDrxU1Dw1DGDI9AEUSE2IMb0v5hUD2I0k0wEedFw2hJeLsyPq2v75Q0TQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCMwVTLZIRRUyyVrkjDpn4pA",
+    "name": "Cole Medin",
+    "handle": "@ColeMedin",
+    "avatar": "https://yt3.googleusercontent.com/hypu_gAVvu_zrtDWjVw833AeSwI2OwJSJ5ZSy1QAhgbIPs1qmNnKreOnHMhaU55bBRLMA47E=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UChpleBmo18P08aKCIgti38g",
+    "name": "Matt Wolfe",
+    "handle": "@mreflow",
+    "avatar": "https://yt3.googleusercontent.com/Xfsv8L8S4Dt2PPpgaexoMluK9gkm4H77TY-Sae7DbY8qKSaGI0FOS_uzw65kxVtdQlYvc02bB6k=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCqcbQf6yw5KzRoDDcZ_wBSw",
+    "name": "Wes Roth",
+    "handle": "@WesRoth",
+    "avatar": "https://yt3.googleusercontent.com/DBBVMr7VodH_Y5y67c6X7apjoJLNxCHWXCHfjAHy2bep29hgM-Q_oDVkEururWHDii_S8S8l=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UC7mHKIdjuKTJVamHqR5JTRg",
+    "name": "Gregory Kamradt",
+    "handle": "@gregkamradt",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_kY3btT95QK4pZY_v-A8RPKxzxACcnewoL-F-MrIMI-1uGa=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCui4jxDaMb53Gdh-AZUTPAg",
+    "name": "Liam Ottley",
+    "handle": "@LiamOttley",
+    "avatar": "https://yt3.googleusercontent.com/81YBrChz5qTRqj6J2rrzqJgD4y_n3SMkfVdQX66X7EhpfVwDh-xUJBEG5GaneiO5Bpr_km96VQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCUcpVoi5KkJmnE3bvEhHR0Q",
+    "name": "ritvikmath",
+    "handle": "@ritvikmath",
+    "avatar": "https://yt3.googleusercontent.com/ytc/AIdro_lxr7Ix9Hd0LXeAf5COrCnl_DZO-ICODccEChApv5MByy_4=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCn8ujwUInbJkBhffxqAPBVQ",
+    "name": "Dave Ebbelaar",
+    "handle": "@daveebbelaar",
+    "avatar": "https://yt3.googleusercontent.com/ctxvWKOxrhFCusS9IsVCwpDiN71L9AgXZy_jqeP-F3oNA6_TdXzOrp28xiHDMQWFhCw7eSIX=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCbo-KbSjJDG6JWQ_MTZ_rNA",
+    "name": "Nick Saraev",
+    "handle": "@nicksaraev",
+    "avatar": "https://yt3.googleusercontent.com/molHXVKVHeiHHsYtXrxCZNrwfKitFmAoXZ03CNngHmQSRiW9DAjiOYBxQTYiGuXbnLSQnoRa=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCWTyktbw5JYoSBduu8LsBgQ",
+    "name": "Mervin Praison",
+    "handle": "@MervinPraison",
+    "avatar": "https://yt3.googleusercontent.com/W3RliJ4n4s9qlLEHcleqsy03JeuIBVQXe5LtT4lpM6xYOyuLXIsPuaK7SKsd_dnQeWAgXwG9eQ=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UC2WmuBuFq6gL08QYG-JjXKw",
+    "name": "WorldofAI",
+    "handle": "@intheworldofai",
+    "avatar": "https://yt3.googleusercontent.com/Aee59geVCIWJz9y7AzVdnY3I1jPR1S4VFF4kIkNJ46VD6jrEGhH2VszD-vKly0XhHz_sLBN3u4A=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCL7przoMtZTmiQMhc9ifIww",
+    "name": "echohive",
+    "handle": "@echohive",
+    "avatar": "https://yt3.googleusercontent.com/AGuzGyc7iQPb5ZLaymKR0heKQWpZ5fIZgJKtgN77DfvOItBatQBfulzzXLkyNTp_h735dy7pgg=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCpV_X0VrL8-jg3t6wYGS-1g",
+    "name": "1littlecoder",
+    "handle": "@1littlecoder",
+    "avatar": "https://yt3.googleusercontent.com/JU3LDK3tpwKlTIS4m0PtJo0fgjwnIopXK93uI11Usw_dRByztl8vjj3yDJA2AoqZEfId0-9p=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCHXa4OpASJEwrHrLeIzw7Yg",
+    "name": "Nicholas Renotte",
+    "handle": "@NicholasRenotte",
+    "avatar": "https://yt3.googleusercontent.com/p_Psdo-C_zlkUCxmmk0lHqfE5JDPD4K0f9RYpCYZYhMU8tFTFdKBWk4TGaUM5sdOPnRQfUO5AfY=s900-c-k-c0x00ffffff-no-rj",
+    "group": "ai-tech"
+  },
+  {
+    "id": "UCf4tGwyNQGyFWX3F-9rUk9A",
