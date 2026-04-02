@@ -277,3 +277,143 @@ export function extractBalancedJson(source, marker) {
         try {
           return JSON.parse(source.slice(start, i + 1));
         } catch {
+          return null;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function collectVideoRenderers(node, out = []) {
+  if (!node || typeof node !== 'object') return out;
+  if (Array.isArray(node)) {
+    for (const item of node) collectVideoRenderers(item, out);
+    return out;
+  }
+
+  if (node.videoRenderer && node.videoRenderer.videoId) {
+    out.push(node.videoRenderer);
+  } else if (node.gridVideoRenderer && node.gridVideoRenderer.videoId) {
+    out.push(node.gridVideoRenderer);
+  }
+
+  for (const val of Object.values(node)) {
+    if (val && typeof val === 'object') {
+      collectVideoRenderers(val, out);
+    }
+  }
+  return out;
+}
+
+/**
+ * Extracts video items (with durations & view counts) from a YouTube channel /videos HTML page.
+ */
+export function parseChannelVideosHtml(html, channelMeta = {}, nowMs = Date.now()) {
+  if (!html || typeof html !== 'string') return [];
+
+  const initialData =
+    extractBalancedJson(html, 'var ytInitialData =') ||
+    extractBalancedJson(html, 'window["ytInitialData"] =') ||
+    extractBalancedJson(html, '"ytInitialData":');
+
+  if (!initialData) return [];
+
+  const renderers = collectVideoRenderers(initialData);
+  const seen = new Set();
+  const videos = [];
+
+  for (const r of renderers) {
+    const videoId = r.videoId;
+    if (!videoId || seen.has(videoId)) continue;
+    seen.add(videoId);
+
+    const title =
+      r.title?.runs?.map((run) => run.text).join('') ||
+      r.title?.simpleText ||
+      '';
+    if (!title) continue;
+
+    const lengthText =
+      r.lengthText?.simpleText ||
+      r.thumbnailOverlays?.find((o) => o.thumbnailOverlayTimeStatusRenderer)?.thumbnailOverlayTimeStatusRenderer?.text?.simpleText ||
+      '';
+    const durationSeconds = parseDurationTextToSeconds(lengthText);
+
+    const viewText = r.viewCountText?.simpleText || r.shortViewCountText?.simpleText || '';
+    const views = parseViewsText(viewText);
+
+    const publishedText = r.publishedTimeText?.simpleText || '';
+    const publishedMs = parseRelativeTimeToMs(publishedText, nowMs);
+
+    const thumbs = r.thumbnail?.thumbnails || [];
+    const thumbnail =
+      thumbs[thumbs.length - 1]?.url ||
+      `https://i.ytimg.com/vi/${encodeURIComponent(videoId)}/mqdefault.jpg`;
+
+    videos.push({
+      id: videoId,
+      channelId: channelMeta.id || '',
+      channelName: channelMeta.name || '',
+      title,
+      url: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+      watchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`,
+      thumbnail: thumbnail.startsWith('//') ? `https:${thumbnail}` : thumbnail,
+      publishedAt: '',
+      publishedText,
+      publishedMs,
+      isShort: false,
+      views,
+      durationSeconds
+    });
+  }
+
+  return videos;
+}
+
+/**
+ * Merges RSS videos (exact ISO publish dates) with channel /videos HTML entries
+ * (durations and additional older/popular videos).
+ */
+export function mergeChannelVideos(rssVideos = [], pageVideos = []) {
+  const byId = new Map();
+
+  for (const v of rssVideos) {
+    byId.set(v.id, { ...v });
+  }
+
+  for (const pv of pageVideos) {
+    const existing = byId.get(pv.id);
+    if (existing) {
+      byId.set(pv.id, {
+        ...existing,
+        durationSeconds: existing.durationSeconds ?? pv.durationSeconds,
+        views: existing.views ?? pv.views,
+        publishedText: pv.publishedText || existing.publishedText || '',
+        thumbnail: existing.thumbnail || pv.thumbnail
+      });
+    } else {
+      byId.set(pv.id, pv);
+    }
+  }
+
+  return Array.from(byId.values());
+}
+
+/**
+ * Fetches additional channel videos (latest + popular) from the public channel /videos page
+ * and merges them with cached RSS videos. Falls back to rssVideos if HTML fetch fails.
+ */
+export async function fetchChannelVideosEnriched(
+  channel,
+  rssVideos = [],
+  fetchImpl = globalThis.fetch
+) {
+  if (!channel?.id) return rssVideos;
+
+  const base = `https://www.youtube.com/channel/${encodeURIComponent(channel.id)}/videos`;
+  const urls = [base, `${base}?view=0&sort=p`];
+
+  const pages = await Promise.all(
+    urls.map(async (url) => {
+      try {
