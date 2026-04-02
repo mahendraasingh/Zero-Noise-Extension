@@ -226,3 +226,116 @@ export function parseChannelHtml(html, fallback = {}) {
 
   // 3. Extract avatar URL
   const avatarPatterns = [
+    /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+    /<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)["']/i,
+    /"avatar"\s*:\s*\{"thumbnails"\s*:\s*\[\{"url"\s*:\s*"((?:[^"\\]|\\.)+)"/
+  ];
+
+  let avatar = '';
+  for (const re of avatarPatterns) {
+    const match = html.match(re);
+    if (match?.[1]) {
+      avatar = re.source.includes('"avatar"')
+        ? unescapeJsonString(match[1])
+        : decodeHtmlEntities(match[1]);
+      if (avatar.startsWith('//')) {
+        avatar = `https:${avatar}`;
+      }
+      break;
+    }
+  }
+
+  // 4. Extract @handle if present
+  let handle = fallback.handle || '';
+  const vanityMatch = html.match(
+    /"vanityChannelUrl"\s*:\s*"https?:\\?\/\\?\/(?:www\.)?youtube\.com\\?\/(@[^"\\\/]+)"/i
+  );
+  if (vanityMatch?.[1]) {
+    handle = unescapeJsonString(vanityMatch[1]);
+  } else {
+    const canonicalHandleMatch = html.match(
+      /<link[^>]+rel=["']canonical["'][^>]+href=["']https?:\/\/(?:www\.)?youtube\.com\/(@[^"'\/]+)["']/i
+    );
+    if (canonicalHandleMatch?.[1]) {
+      handle = decodeHtmlEntities(canonicalHandleMatch[1]);
+    }
+  }
+
+  return {
+    id: channelId,
+    name: name || handle || channelId,
+    handle,
+    avatar,
+    url: `https://www.youtube.com/channel/${channelId}`
+  };
+}
+
+/**
+ * Fallback parser for YouTube's public RSS feed XML when only a channel ID is known
+ * and HTML scraping is blocked or unavailable.
+ */
+export function parseChannelRssFallback(xml, channelId) {
+  const titleMatch = xml.match(/<feed[\s\S]*?<title>([\s\S]*?)<\/title>/i);
+  const name = titleMatch?.[1] ? decodeHtmlEntities(titleMatch[1].trim()) : channelId;
+  return {
+    id: channelId,
+    name: name || channelId,
+    handle: '',
+    avatar: '',
+    url: `https://www.youtube.com/channel/${channelId}`
+  };
+}
+
+/**
+ * Resolves a channel URL, @handle, or UC... channel ID using fetch().
+ * Accepts an optional fetch implementation for testing.
+ */
+export async function resolveChannel(rawInput, fetchImpl = globalThis.fetch) {
+  const target = parseChannelInput(rawInput);
+
+  try {
+    const response = await fetchImpl(target.fetchUrl, {
+      method: 'GET',
+      credentials: 'omit',
+      headers: {
+        Accept: 'text/html,application/xhtml+xml'
+      }
+    });
+
+    if (!response.ok) {
+      if (response.status === 404) {
+        throw new Error('Channel not found (404). Check the URL, @handle, or ID.');
+      }
+      throw new Error(`YouTube returned HTTP ${response.status}.`);
+    }
+
+    const html = await response.text();
+    const resolved = parseChannelHtml(html, {
+      channelId: target.channelId,
+      handle: target.handle
+    });
+
+    // Double check channel ID format
+    if (!CHANNEL_ID_IN_TEXT_RE.test(resolved.id)) {
+      throw new Error('Resolved channel ID appears invalid.');
+    }
+
+    return resolved;
+  } catch (err) {
+    // If we already know the UC... channel ID, fall back to the public RSS feed
+    if (target.channelId && CHANNEL_ID_RE.test(target.channelId)) {
+      try {
+        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${target.channelId}`;
+        const rssRes = await fetchImpl(rssUrl, { method: 'GET', credentials: 'omit' });
+        if (rssRes.ok) {
+          const xml = await rssRes.text();
+          return parseChannelRssFallback(xml, target.channelId);
+        }
+      } catch {
+        // Ignore fallback failure and throw original error below
+      }
+    }
+    throw err;
+  }
+}
