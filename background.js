@@ -621,3 +621,127 @@ const MESSAGE_HANDLERS = {
       // Allow plain name/handle/ID fallback if offline or not resolvable
       if (/^UC[A-Za-z0-9_-]{22}$/.test(raw)) {
         entry = { id: raw, name: raw, handle: '' };
+      } else if (raw.startsWith('@')) {
+        entry = { id: '', name: raw, handle: raw };
+      } else {
+        entry = { id: '', name: raw, handle: '' };
+      }
+    }
+
+    const settings = await updateSettings((current) => {
+      const list = Array.isArray(current.filters.blockedChannels)
+        ? current.filters.blockedChannels
+        : [];
+      const exists = list.some((b) => {
+        if (typeof b === 'string') return b.toLowerCase() === raw.toLowerCase();
+        return (
+          (entry.id && b.id === entry.id) ||
+          (entry.handle && b.handle?.toLowerCase() === entry.handle.toLowerCase()) ||
+          (entry.name && b.name?.toLowerCase() === entry.name.toLowerCase())
+        );
+      });
+      if (!exists) {
+        list.push(entry);
+      }
+      current.filters.blockedChannels = list;
+      return current;
+    });
+
+    return { settings, entry };
+  },
+
+  async UNBLOCK_CHANNEL(message) {
+    const index = Number(message.index);
+    const settings = await updateSettings((current) => {
+      const list = Array.isArray(current.filters.blockedChannels)
+        ? current.filters.blockedChannels
+        : [];
+      current.filters.blockedChannels = list.filter((_, i) => i !== index);
+      return current;
+    });
+    return { settings };
+  },
+
+  async IMPORT_SETTINGS(message) {
+    const data = message.data;
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      throw new Error('Imported JSON must be an object.');
+    }
+    if (data.channels !== undefined && !Array.isArray(data.channels)) {
+      throw new Error('Invalid JSON: "channels" must be an array.');
+    }
+
+    const sanitizedChannels = (data.channels || [])
+      .filter((c) => c && typeof c.id === 'string' && /^UC[A-Za-z0-9_-]{22}$/.test(c.id))
+      .map((c) => ({
+        id: c.id,
+        name: String(c.name || c.id),
+        handle: String(c.handle || ''),
+        avatar: String(c.avatar || ''),
+        group: String(c.group || 'uncategorized'),
+        addedAt: c.addedAt || new Date().toISOString()
+      }));
+
+    const settings = await saveSettings({
+      version: typeof data.version === 'number' ? data.version : 1,
+      channels: sanitizedChannels,
+      groups: Array.isArray(data.groups) ? data.groups : undefined,
+      filters: data.filters && typeof data.filters === 'object' ? data.filters : undefined,
+      feed: data.feed && typeof data.feed === 'object' ? data.feed : undefined
+    });
+
+    await ensureRefreshAlarm(settings.feed?.autoRefreshMinutes);
+    await saveFeedCache({ videosByChannel: {}, lastFetchedAt: 0, errors: {} });
+    if (settings.channels.length > 0) {
+      await refreshAllFeeds();
+    }
+
+    return { settings };
+  },
+
+  async CLEAR_WATCHED() {
+    await chrome.storage.local.remove(LOCAL_KEYS.WATCHED_VIDEOS);
+    return { watchedCount: 0 };
+  },
+
+  async CLEAR_CACHE() {
+    await saveFeedCache({ videosByChannel: {}, lastFetchedAt: 0, errors: {} });
+    return {};
+  },
+
+  async GET_STATS() {
+    const [cache, watched] = await Promise.all([getFeedCache(), getWatchedVideos()]);
+    const cachedVideoCount = Object.values(cache.videosByChannel || {}).reduce(
+      (sum, list) => sum + (Array.isArray(list) ? list.length : 0),
+      0
+    );
+    return {
+      watchedCount: Object.keys(watched || {}).length,
+      cachedVideoCount,
+      lastFetchedAt: cache.lastFetchedAt || 0
+    };
+  },
+
+  async OPEN_DASHBOARD() {
+    await chrome.runtime.openOptionsPage();
+    return {};
+  }
+};
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  const handler = message && MESSAGE_HANDLERS[message.type];
+  if (!handler) {
+    return false;
+  }
+
+  handler(message)
+    .then((data) => sendResponse({ ok: true, ...data }))
+    .catch((err) => {
+      sendResponse({
+        ok: false,
+        error: err instanceof Error ? err.message : String(err)
+      });
+    });
+
+  return true;
+});
