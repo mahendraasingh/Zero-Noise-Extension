@@ -165,3 +165,86 @@ function parseInitialData(html) {
 export async function fetchYouTubeSubscriptions({ maxPages = 10 } = {}) {
   const res = await fetch('https://www.youtube.com/feed/channels', {
     credentials: 'include',
+    headers: {
+      Accept: 'text/html,application/xhtml+xml'
+    }
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to load YouTube subscriptions (HTTP ${res.status}).`);
+  }
+
+  const html = await res.text();
+  const { signedIn, apiKey, clientVersion } = detectSignedIn(html);
+  const initialData = parseInitialData(html);
+
+  const channelsMap = new Map();
+  let continuations = [];
+
+  if (initialData) {
+    collectChannelRenderers(initialData, channelsMap, continuations);
+  }
+
+  // Follow continuation tokens if the user has more than ~100 subscriptions
+  let page = 1;
+  const seenTokens = new Set();
+  while (continuations.length > 0 && apiKey && page < maxPages) {
+    const token = continuations.shift();
+    if (!token || seenTokens.has(token)) continue;
+    seenTokens.add(token);
+
+    try {
+      const nextRes = await fetch(
+        `https://www.youtube.com/youtubei/v1/browse?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            context: {
+              client: {
+                clientName: 'WEB',
+                clientVersion
+              }
+            },
+            continuation: token
+          })
+        }
+      );
+      if (!nextRes.ok) break;
+      const nextData = await nextRes.json();
+      const nextContinuations = [];
+      collectChannelRenderers(nextData, channelsMap, nextContinuations);
+      continuations.push(...nextContinuations);
+      page += 1;
+    } catch {
+      break;
+    }
+  }
+
+  // Fallback: if /feed/channels yielded 0 channels, try /feed/subscriptions
+  if (channelsMap.size === 0) {
+    try {
+      const subRes = await fetch('https://www.youtube.com/feed/subscriptions', {
+        credentials: 'include',
+        headers: { Accept: 'text/html,application/xhtml+xml' }
+      });
+      if (subRes.ok) {
+        const subHtml = await subRes.text();
+        const subData = parseInitialData(subHtml);
+        if (subData) {
+          collectChannelsFromSubscriptionFeed(subData, channelsMap);
+        }
+      }
+    } catch {
+      // Ignore fallback error
+    }
+  }
+
+  const channels = Array.from(channelsMap.values());
+  const isSignedIn = signedIn === true || channels.length > 0;
+  return {
+    signedIn: isSignedIn,
+    channels
+  };
+}
