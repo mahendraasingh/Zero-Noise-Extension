@@ -496,3 +496,128 @@ const MESSAGE_HANDLERS = {
     const nextCache = {
       videosByChannel: { ...(cache.videosByChannel || {}), [channelId]: enriched },
       errors: { ...(cache.errors || {}) },
+      lastFetchedAt: cache.lastFetchedAt || Date.now(),
+      enrichedAtByChannel: {
+        ...(cache.enrichedAtByChannel || {}),
+        [channelId]: Date.now()
+      }
+    };
+    if (enriched.length > 0) {
+      delete nextCache.errors[channelId];
+    }
+    await saveFeedCache(nextCache);
+    return { cache: nextCache, videos: enriched };
+  },
+
+  async REFRESH_FEED() {
+    const cache = await refreshAllFeeds();
+    return { cache };
+  },
+
+  async SET_WATCHED(message) {
+    const watched = await setVideoWatched(message.videoId, message.watched !== false);
+    return { watched };
+  },
+
+  async SET_LIKED(message) {
+    const liked = await setVideoLiked(message.videoId, message.liked !== false);
+    return { liked };
+  },
+
+  async SET_WATCH_LATER(message) {
+    const watchLater = await setVideoWatchLater(message.videoId, message.saved !== false);
+    return { watchLater };
+  },
+
+  async UPDATE_FEED_SETTINGS(message) {
+    const patch = message.feed || {};
+    const settings = await updateSettings((current) => {
+      current.feed = {
+        ...current.feed,
+        ...patch
+      };
+      return current;
+    });
+    if (patch.autoRefreshMinutes !== undefined) {
+      await ensureRefreshAlarm(settings.feed.autoRefreshMinutes);
+    }
+    return { settings };
+  },
+
+  async UPDATE_FILTERS(message) {
+    const patch = message.filters || {};
+    const settings = await updateSettings((current) => {
+      current.filters = {
+        ...current.filters,
+        ...patch
+      };
+      return current;
+    });
+    return { settings };
+  },
+
+  async ADD_GROUP(message) {
+    const name = String(message.name || '').trim();
+    if (!name) {
+      throw new Error('Group name cannot be empty.');
+    }
+    const id = name.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-|-$/g, '') || 'group';
+    const settings = await updateSettings((current) => {
+      if (current.groups.some((g) => g.id === id || g.name.toLowerCase() === name.toLowerCase())) {
+        throw new Error(`Group "${name}" already exists.`);
+      }
+      current.groups.push({ id, name, enabled: true });
+      return current;
+    });
+    return { settings, groupId: id };
+  },
+
+  async TOGGLE_GROUP(message) {
+    const settings = await updateSettings((current) => {
+      current.groups = current.groups.map((g) =>
+        g.id === message.groupId ? { ...g, enabled: Boolean(message.enabled) } : g
+      );
+      return current;
+    });
+    return { settings };
+  },
+
+  async DELETE_GROUP(message) {
+    if (!message.groupId || message.groupId === 'uncategorized') {
+      throw new Error('Cannot delete the default Uncategorized group.');
+    }
+    const settings = await updateSettings((current) => {
+      current.groups = current.groups.filter((g) => g.id !== message.groupId);
+      current.channels = current.channels.map((ch) =>
+        ch.group === message.groupId ? { ...ch, group: 'uncategorized' } : ch
+      );
+      return current;
+    });
+    return { settings };
+  },
+
+  async SET_CHANNEL_GROUP(message) {
+    const settings = await updateChannel(message.channelId, {
+      group: message.group || 'uncategorized'
+    });
+    return { settings };
+  },
+
+  async RESOLVE_AND_BLOCK_CHANNEL(message) {
+    const raw = String(message.input || '').trim();
+    if (!raw) {
+      throw new Error('Enter a channel URL, @handle, UC... ID, or channel name.');
+    }
+
+    let entry;
+    try {
+      const resolved = await resolveChannel(raw);
+      entry = {
+        id: resolved.id,
+        name: resolved.name,
+        handle: resolved.handle || ''
+      };
+    } catch {
+      // Allow plain name/handle/ID fallback if offline or not resolvable
+      if (/^UC[A-Za-z0-9_-]{22}$/.test(raw)) {
+        entry = { id: raw, name: raw, handle: '' };
