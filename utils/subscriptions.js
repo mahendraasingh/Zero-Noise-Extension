@@ -82,3 +82,86 @@ function collectChannelRenderers(node, channelsMap, continuations) {
       name: readText(guide.formattedTitle) || guide.accessibility?.accessibilityData?.label || guideBrowseId,
       handle: extractHandle(guide),
       avatar: rawAvatar
+    });
+  }
+
+  const cont = node.continuationItemRenderer?.continuationEndpoint?.continuationCommand?.token;
+  if (typeof cont === 'string' && cont) {
+    continuations.push(cont);
+  }
+
+  for (const val of Object.values(node)) {
+    if (val && typeof val === 'object') {
+      collectChannelRenderers(val, channelsMap, continuations);
+    }
+  }
+}
+
+function collectChannelsFromSubscriptionFeed(node, channelsMap) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      collectChannelsFromSubscriptionFeed(item, channelsMap);
+    }
+    return;
+  }
+
+  const vr = node.videoRenderer || node.gridVideoRenderer;
+  if (vr) {
+    const run = vr.ownerText?.runs?.[0] || vr.longBylineText?.runs?.[0] || vr.shortBylineText?.runs?.[0];
+    const browseId = run?.navigationEndpoint?.browseEndpoint?.browseId;
+    if (browseId && CHANNEL_ID_RE.test(browseId)) {
+      const thumbs =
+        vr.channelThumbnailSupportedRenderers?.channelThumbnailWithLinkRenderer?.thumbnail?.thumbnails;
+      const rawAvatar = Array.isArray(thumbs) && thumbs.length > 0 ? thumbs[thumbs.length - 1]?.url : '';
+      addChannelToMap(channelsMap, {
+        id: browseId,
+        name: run?.text || browseId,
+        handle: extractHandle(vr),
+        avatar: rawAvatar
+      });
+    }
+  }
+
+  for (const val of Object.values(node)) {
+    if (val && typeof val === 'object') {
+      collectChannelsFromSubscriptionFeed(val, channelsMap);
+    }
+  }
+}
+
+function detectSignedIn(html) {
+  const ytcfg = extractBalancedJson(html, 'ytcfg.set(');
+  if (ytcfg && typeof ytcfg.LOGGED_IN === 'boolean') {
+    return {
+      signedIn: ytcfg.LOGGED_IN,
+      apiKey: ytcfg.INNERTUBE_API_KEY || '',
+      clientVersion: ytcfg.INNERTUBE_CLIENT_VERSION || '2.20240101.00.00'
+    };
+  }
+  const loggedInMatch = html.match(/"LOGGED_IN"\s*:\s*(true|false)/);
+  const apiKeyMatch = html.match(/"INNERTUBE_API_KEY"\s*:\s*"([^"]+)"/);
+  const clientVerMatch = html.match(/"INNERTUBE_CLIENT_VERSION"\s*:\s*"([^"]+)"/);
+  return {
+    signedIn: loggedInMatch ? loggedInMatch[1] === 'true' : null,
+    apiKey: apiKeyMatch ? apiKeyMatch[1] : '',
+    clientVersion: clientVerMatch ? clientVerMatch[1] : '2.20240101.00.00'
+  };
+}
+
+function parseInitialData(html) {
+  return (
+    extractBalancedJson(html, 'var ytInitialData =') ||
+    extractBalancedJson(html, 'window["ytInitialData"] =') ||
+    extractBalancedJson(html, '"ytInitialData":')
+  );
+}
+
+/**
+ * Fetches the user's YouTube subscriptions from /feed/channels
+ * (falling back to /feed/subscriptions if needed).
+ * Returns `{ signedIn, channels }`.
+ */
+export async function fetchYouTubeSubscriptions({ maxPages = 10 } = {}) {
+  const res = await fetch('https://www.youtube.com/feed/channels', {
+    credentials: 'include',
