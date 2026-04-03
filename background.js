@@ -372,3 +372,127 @@ const MESSAGE_HANDLERS = {
     if (result.added) {
       const cache = await getFeedCache();
       const nextCache = {
+        videosByChannel: { ...(cache.videosByChannel || {}) },
+        errors: { ...(cache.errors || {}) },
+        lastFetchedAt: cache.lastFetchedAt || Date.now()
+      };
+      try {
+        const parsed = await fetchChannelFeed(channel);
+        nextCache.videosByChannel[channel.id] = parsed.videos;
+        delete nextCache.errors[channel.id];
+      } catch (err) {
+        nextCache.errors[channel.id] = {
+          channelName: channel.name || channel.id,
+          message: err instanceof Error ? err.message : String(err)
+        };
+      }
+      await saveFeedCache(nextCache);
+    }
+
+    return {
+      channel,
+      added: result.added,
+      settings: result.settings
+    };
+  },
+
+  async REMOVE_CHANNEL(message) {
+    const settings = await removeChannel(message.channelId);
+    const cache = await getFeedCache();
+    if (cache.videosByChannel?.[message.channelId] || cache.errors?.[message.channelId]) {
+      const nextCache = {
+        videosByChannel: { ...(cache.videosByChannel || {}) },
+        errors: { ...(cache.errors || {}) },
+        lastFetchedAt: cache.lastFetchedAt || 0
+      };
+      delete nextCache.videosByChannel[message.channelId];
+      delete nextCache.errors[message.channelId];
+      await saveFeedCache(nextCache);
+    }
+    return { settings };
+  },
+
+  async GET_FEED(message) {
+    return getFeedWithCache({
+      forceRefresh: Boolean(message.forceRefresh),
+      allowBackgroundRefresh: message.allowBackgroundRefresh !== false
+    });
+  },
+
+  async SEARCH_YOUTUBE(message) {
+    const query = String(message.query || '').trim();
+    if (!query) {
+      return { query: '', videos: [] };
+    }
+
+    const [rawVideos, settings] = await Promise.all([
+      searchYouTubeVideos(query),
+      getSettings()
+    ]);
+
+    const filters = settings.filters || {};
+    const blockedIds = new Set(
+      (filters.blockedChannels || []).map((b) => (typeof b === 'string' ? b : b.id)).filter(Boolean)
+    );
+    const blockedHandles = new Set(
+      (filters.blockedChannels || [])
+        .map((b) => (typeof b === 'object' ? b.handle?.toLowerCase() : ''))
+        .filter(Boolean)
+    );
+    const blockedNames = new Set(
+      (filters.blockedChannels || [])
+        .map((b) => (typeof b === 'string' ? b.toLowerCase() : b.name?.toLowerCase()))
+        .filter(Boolean)
+    );
+    const keywords = (filters.keywordBlocklist || [])
+      .map((k) => String(k).trim().toLowerCase())
+      .filter(Boolean);
+
+    const videos = rawVideos.filter((v) => {
+      if (filters.blockShorts && v.isShort) return false;
+      if (v.channelId && blockedIds.has(v.channelId)) return false;
+      if (v.channelHandle && blockedHandles.has(v.channelHandle.toLowerCase())) return false;
+      if (v.channelName && blockedNames.has(v.channelName.toLowerCase())) return false;
+      if (keywords.length > 0) {
+        const titleLower = (v.title || '').toLowerCase();
+        if (keywords.some((kw) => titleLower.includes(kw))) return false;
+      }
+      return true;
+    });
+
+    return { query, videos };
+  },
+
+  async GET_CHANNEL_VIDEOS(message) {
+    const channelId = message.channelId;
+    if (!channelId) {
+      throw new Error('Channel ID is required.');
+    }
+    const [settings, cache] = await Promise.all([getSettings(), getFeedCache()]);
+    const lastEnrichedAt = cache.enrichedAtByChannel?.[channelId] || 0;
+    const cachedChannelVideos = cache.videosByChannel?.[channelId] || [];
+
+    // Skip network HTML fetch if already enriched within 30 minutes
+    if (cachedChannelVideos.length > 0 && Date.now() - lastEnrichedAt < 30 * 60 * 1000) {
+      return { cache, videos: cachedChannelVideos };
+    }
+
+    const channel = settings.channels.find((c) => c.id === channelId) || {
+      id: channelId,
+      name: channelId
+    };
+
+    let rssVideos = cachedChannelVideos;
+    if (rssVideos.length === 0) {
+      try {
+        const parsed = await fetchChannelFeed(channel);
+        rssVideos = parsed.videos;
+      } catch {
+        // Ignore if RSS fails; try HTML enrichment below
+      }
+    }
+
+    const enriched = await fetchChannelVideosEnriched(channel, rssVideos);
+    const nextCache = {
+      videosByChannel: { ...(cache.videosByChannel || {}), [channelId]: enriched },
+      errors: { ...(cache.errors || {}) },
