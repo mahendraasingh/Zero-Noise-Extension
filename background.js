@@ -247,3 +247,128 @@ async function refreshAllFeeds() {
   try {
     return await activeRefreshPromise;
   } finally {
+    activeRefreshPromise = null;
+  }
+}
+
+async function getFeedWithCache({ forceRefresh = false, allowBackgroundRefresh = true } = {}) {
+  await syncYouTubeSubscriptions({ force: forceRefresh });
+  const [settings, existingCache, watched, liked, watchLater] = await Promise.all([
+    getSettings(),
+    getFeedCache(),
+    getWatchedVideos(),
+    getLikedVideos(),
+    getWatchLater()
+  ]);
+
+  const ttlMinutes = Math.max(1, Number(settings.feed?.autoRefreshMinutes) || DEFAULT_REFRESH_MINUTES);
+  const ttlMs = ttlMinutes * 60 * 1000;
+  const ageMs = existingCache.lastFetchedAt ? Date.now() - existingCache.lastFetchedAt : Infinity;
+  const hasChannels = settings.channels.length > 0;
+  const hasCachedVideos = Object.keys(existingCache.videosByChannel || {}).length > 0;
+
+  const missingAnyChannel = settings.channels.some(
+    (ch) => !existingCache.videosByChannel?.[ch.id] && !existingCache.errors?.[ch.id]
+  );
+
+  let cache = existingCache;
+  if (hasChannels && forceRefresh) {
+    cache = await refreshAllFeeds();
+  } else if (hasChannels && allowBackgroundRefresh && (ageMs > ttlMs || missingAnyChannel)) {
+    if (!hasCachedVideos) {
+      cache = await refreshAllFeeds();
+    } else {
+      // Stale-while-revalidate: return cached feed instantly and refresh asynchronously
+      refreshAllFeeds().catch(() => {});
+    }
+  }
+
+  return { cache, settings, watched, liked, watchLater };
+}
+
+async function openOrFocusFeedTab() {
+  const feedUrl = chrome.runtime.getURL('feed/feed.html');
+  const existingTabs = await chrome.tabs.query({ url: feedUrl });
+  if (existingTabs.length > 0 && existingTabs[0].id !== undefined) {
+    await chrome.tabs.update(existingTabs[0].id, { active: true });
+    if (existingTabs[0].windowId !== undefined) {
+      await chrome.windows.update(existingTabs[0].windowId, { focused: true });
+    }
+    return;
+  }
+  await chrome.tabs.create({ url: feedUrl });
+}
+
+chrome.runtime.onInstalled.addListener(async () => {
+  try {
+    await initDefaultSettings();
+    await syncYouTubeSubscriptions({ force: true });
+    await ensureRefreshAlarm();
+    // Pre-warm cache immediately after install/reload without blocking
+    refreshAllFeeds().catch(() => {});
+  } catch (err) {
+    console.error('[Zero Noise] Failed onInstalled setup:', err);
+  }
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  try {
+    await ensureRefreshAlarm();
+  } catch (err) {
+    console.error('[Zero Noise] Failed onStartup setup:', err);
+  }
+});
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== REFRESH_ALARM_NAME) return;
+  try {
+    const settings = await getSettings();
+    if (settings.channels.length > 0) {
+      await refreshAllFeeds();
+    }
+  } catch (err) {
+    console.error('[Zero Noise] Scheduled RSS refresh failed:', err);
+  }
+});
+
+// Clicking the toolbar icon opens the custom Hacker News-style feed.
+chrome.action.onClicked.addListener(() => {
+  openOrFocusFeedTab().catch((err) => {
+    console.error('[Zero Noise] Failed to open feed tab:', err);
+  });
+});
+
+const MESSAGE_HANDLERS = {
+  async PING() {
+    return { phase: 5, status: 'ready' };
+  },
+
+  async GET_SETTINGS() {
+    const { settings } = await syncYouTubeSubscriptions();
+    return { settings };
+  },
+
+  async SYNC_SUBSCRIPTIONS() {
+    const result = await syncYouTubeSubscriptions({ force: true });
+    if (result.settings.channels.length > 0) {
+      await refreshAllFeeds();
+    }
+    return result;
+  },
+
+  async RESOLVE_CHANNEL(message) {
+    const channel = await resolveChannel(message.input);
+    return { channel };
+  },
+
+  async RESOLVE_AND_ADD_CHANNEL(message) {
+    const channel = await resolveChannel(message.input);
+    if (message.group) {
+      channel.group = message.group;
+    }
+    const result = await addChannel(channel);
+
+    // Warm cache for the newly added channel immediately
+    if (result.added) {
+      const cache = await getFeedCache();
+      const nextCache = {
