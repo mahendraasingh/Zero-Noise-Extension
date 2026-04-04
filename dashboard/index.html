@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero Noise Settings</title>
+  <link rel="icon" type="image/svg+xml" href="../icons/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="../icons/icon48.png">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="yt-header">
+    <div class="header-left">
+      <a class="brand" href="../feed/feed.html">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+            <polygon points="8,5 19,12 8,19"></polygon>
+          </svg>
+        </span>
+        <span class="brand-text">Zero<span class="brand-accent">Noise</span></span>
+      </a>
+      <span class="header-section-label">Settings</span>
+    </div>
+
+    <div class="header-right">
+      <span id="channelCountBadge" class="count-pill">0 channels</span>
+      <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+      <a class="btn btn-primary" href="../feed/feed.html">Open Feed</a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Settings navigation">
+      <nav class="tabs" role="tablist" aria-orientation="vertical">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="channels">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+          <span>Channels</span>
+        </button>
+
+        <button class="tab" role="tab" aria-selected="false" data-tab="filters">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+            <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
+            <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+            <circle cx="10" cy="18" r="2" fill="currentColor"></circle>
+          </svg>
+          <span>Filters</span>
+        </button>
+
+        <button class="tab" role="tab" aria-selected="false" data-tab="feed">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Feed Settings</span>
+        </button>
+
+        <button class="tab" role="tab" aria-selected="false" data-tab="io">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Backup &amp; Data</span>
+        </button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <!-- CHANNELS & GROUPS SECTION -->
+      <section id="panel-channels" class="panel active" role="tabpanel">
+        <div class="panel-header">
+          <h1>Channels and Categories</h1>
+          <p class="subtitle">
+            Only videos from your selected channels appear in Zero Noise.
+          </p>
+        </div>
+
+        <form id="addChannelForm" class="card-box add-form" autocomplete="off">
+          <div class="input-row">
+            <label class="sr-only" for="channelInput">Channel URL, handle, or ID</label>
+            <input
+              id="channelInput"
+              type="text"
+              placeholder="Paste channel URL, @handle, or channel ID"
+              spellcheck="false"
+              required
