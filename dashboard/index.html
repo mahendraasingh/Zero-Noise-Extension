@@ -197,3 +197,103 @@
               <span class="toggle-desc">Hide clickable video cards and end screen overlays inside the video player.</span>
             </div>
             <input type="checkbox" class="switch-input filter-toggle" data-filter="hideEndScreens">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Disable autoplay</span>
+              <span class="toggle-desc">Turn off automatic playback of the next recommended video.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="disableAutoplay">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Hide notification bell</span>
+              <span class="toggle-desc">Hide the notification bell icon in YouTube's top bar.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="hideNotificationBell">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Hide Explore and Trending</span>
+              <span class="toggle-desc">Hide Trending, Explore, Gaming, and Podcasts links in YouTube's sidebar.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="hideExploreTrending">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Random video frame thumbnails</span>
+              <span class="toggle-desc">Replace creator thumbnails with a random frame from the video itself.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="randomFrameThumbnails">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Whitelist only mode</span>
+              <span class="toggle-desc">On search results and channel pages, only show channels from your enabled list.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="whitelistOnlyMode">
+          </label>
+        </div>
+
+        <div id="filtersStatus" class="status-text" aria-live="polite"></div>
+
+        <div class="card-box">
+          <h2>Keyword Blocklist</h2>
+          <p class="subtitle">
+            Hide videos whose title contains any of these words. Separate multiple words with commas.
+          </p>
+          <form id="keywordForm" class="input-row" autocomplete="off">
+            <input
+              id="keywordInput"
+              type="text"
+              placeholder="reaction, spoiler, tier list"
+              spellcheck="false"
+            >
+            <button type="submit" class="btn btn-secondary">Add Keyword</button>
+          </form>
+          <div id="keywordList" class="chip-list"></div>
+        </div>
+
+        <div class="card-box">
+          <h2>Blocked Channels</h2>
+          <p class="subtitle">
+            Hide specific channels across your feed, search results, and watch sidebar.
+          </p>
+          <form id="blockChannelForm" class="input-row" autocomplete="off">
+            <input
+              id="blockChannelInput"
+              type="text"
+              placeholder="Paste channel URL, @handle, channel ID, or name"
+              spellcheck="false"
+            >
+            <button id="blockChannelBtn" type="submit" class="btn btn-secondary">Block Channel</button>
+          </form>
+          <div id="blockedChannelsList" class="list-box inner-list"></div>
+        </div>
+      </section>
+
+      <!-- FEED SETTINGS SECTION -->
+      <section id="panel-feed" class="panel" role="tabpanel" hidden>
+        <div class="panel-header">
+          <h1>Feed Settings</h1>
+          <p class="subtitle">
+            Configure how Zero Noise fetches, sorts, and displays videos.
+          </p>
+        </div>
+
+        <form id="feedSettingsForm" class="settings-form">
+          <div class="settings-grid">
+            <label class="field">
+              <span class="field-label">Videos per channel</span>
+              <input id="feedVideosPerChannel" type="number" min="1" max="50" step="1" required>
+              <span class="field-help">Maximum videos per channel when viewing all channels.</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Max age</span>
+              <select id="feedMaxAgeDays">
