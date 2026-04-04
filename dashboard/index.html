@@ -297,3 +297,102 @@
             <label class="field">
               <span class="field-label">Max age</span>
               <select id="feedMaxAgeDays">
+                <option value="7">Last 7 days</option>
+                <option value="14">Last 14 days</option>
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="0">All time</option>
+              </select>
+              <span class="field-help">Hide older videos in the multi-channel feed.</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Default sort order</span>
+              <select id="feedSortOrder">
+                <option value="newest">Newest first</option>
+                <option value="popular">Popular first</option>
+                <option value="byChannel">Grouped by channel</option>
+              </select>
+              <span class="field-help">Default sorting on the feed page.</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Default layout</span>
+              <select id="feedViewMode">
+                <option value="grid">YouTube grid</option>
+                <option value="list">List view</option>
+              </select>
+              <span class="field-help">Video card layout on the feed page.</span>
+            </label>
+
+            <label class="field">
+              <span class="field-label">Auto refresh interval (minutes)</span>
+              <input id="feedAutoRefreshMinutes" type="number" min="5" max="720" step="5" required>
+              <span class="field-help">How often background sync checks for new videos.</span>
+            </label>
+          </div>
+
+          <div class="settings-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+            <button id="refreshFeedNowBtn" type="button" class="btn btn-secondary">Refresh Feed Cache</button>
+            <span id="feedSettingsStatus" class="status-text" aria-live="polite"></span>
+          </div>
+        </form>
+      </section>
+
+      <!-- BACKUP & DATA SECTION -->
+      <section id="panel-io" class="panel" role="tabpanel" hidden>
+        <div class="panel-header">
+          <h1>Backup and Local Data</h1>
+          <p class="subtitle">
+            Export or restore your channels, categories, and filters as JSON. All data stays local.
+          </p>
+        </div>
+
+        <div class="io-grid">
+          <div class="card-box">
+            <h2>Export Settings</h2>
+            <p class="subtitle">Download or copy your complete Zero Noise configuration.</p>
+            <div class="settings-actions">
+              <button id="exportDownloadBtn" type="button" class="btn btn-primary">Download JSON</button>
+              <button id="exportCopyBtn" type="button" class="btn btn-secondary">Copy JSON</button>
+            </div>
+          </div>
+
+          <div class="card-box">
+            <h2>Local Cache and History</h2>
+            <p id="localStatsText" class="subtitle">Loading local stats...</p>
+            <div class="settings-actions">
+              <button id="clearWatchedBtn" type="button" class="btn btn-secondary">Clear Watch History</button>
+              <button id="clearCacheBtn" type="button" class="btn btn-secondary">Clear Video Cache</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h2>Import Settings</h2>
+          <p class="subtitle">
+            Choose an exported JSON file or paste JSON below to restore your configuration.
+          </p>
+          <div class="import-file-row">
+            <input id="importFileInput" type="file" accept=".json,application/json">
+          </div>
+          <textarea
+            id="importJsonTextarea"
+            class="json-textarea"
+            rows="7"
+            placeholder='{"version": 1, "channels": [], "groups": [], "filters": {}, "feed": {}}'
+            spellcheck="false"
+          ></textarea>
+          <div class="settings-actions">
+            <button id="importApplyBtn" type="button" class="btn btn-primary">Import Settings</button>
+            <span id="ioStatus" class="status-text" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
