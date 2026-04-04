@@ -405,3 +405,139 @@
 
     const searchRoot = document.querySelector('ytd-search');
     if (!searchRoot) return;
+
+    if (currentMatchers.whitelistOnlyMode) {
+      hideMatchingElements(SELECTORS.searchShelvesToHideInWhitelist);
+    }
+
+    const cardSelector = (SELECTORS.videoRenderers || []).join(', ');
+    if (!cardSelector) return;
+
+    const cards = searchRoot.querySelectorAll(cardSelector);
+    let total = 0;
+    let shown = 0;
+
+    for (const card of cards) {
+      if (card.parentElement?.closest('.ct-hidden')) continue;
+      total += 1;
+      const info = extractCardInfo(card);
+      const hide = shouldHideVideoCard(info, currentMatchers, {
+        applyWhitelist: currentMatchers.whitelistOnlyMode
+      });
+      card.classList.toggle('ct-hidden', hide);
+      if (!hide) shown += 1;
+    }
+
+    if (currentMatchers.whitelistOnlyMode) {
+      const container =
+        document.querySelector(SELECTORS.searchResultsRoot) ||
+        searchRoot.querySelector('#contents') ||
+        searchRoot;
+      upsertBanner(
+        'ct-search-banner',
+        container,
+        container.firstElementChild,
+        `Whitelist mode active — showing ${shown} of ${total} results from allowed channels.`,
+        DASHBOARD_URL,
+        '[manage channels]'
+      );
+    } else {
+      removeBanner('ct-search-banner');
+    }
+  }
+
+  function enforceChannelPageFiltering() {
+    const path = window.location.pathname;
+    const isChannelRoute = /^\/(@[^/]+|channel\/UC[A-Za-z0-9_-]{22}|c\/[^/]+|user\/[^/]+)/.test(path);
+    if (!isChannelRoute) {
+      removeBanner('ct-channel-banner');
+      return;
+    }
+
+    const browse = document.querySelector(SELECTORS.channelPageRoot || 'ytd-browse[page-subtype="channels"]');
+    if (!browse) return;
+
+    const metaChannelId = document.querySelector('meta[itemprop="identifier"]')?.getAttribute('content') || '';
+    const canonicalHref = document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '';
+    const verdict = isChannelPageAllowed(
+      {
+        pathname: path,
+        metaChannelId,
+        canonicalHref,
+        pageTitle: document.title
+      },
+      currentMatchers
+    );
+
+    const contentContainer = browse.querySelector(
+      SELECTORS.channelPageVideos || '#primary, ytd-two-column-browse-results-renderer'
+    );
+
+    if (!verdict.allowed) {
+      if (contentContainer) {
+        contentContainer.classList.add('ct-hidden');
+      }
+      const msg =
+        verdict.reason === 'blocked'
+          ? 'This channel is on your Blocked Channels list.'
+          : 'Whitelist-only mode is active and this channel is not in your allowed channels.';
+      upsertBanner('ct-channel-banner', browse, browse.firstElementChild, msg, FEED_URL, 'Back to Zero Noise');
+      return;
+    }
+
+    if (contentContainer) {
+      contentContainer.classList.remove('ct-hidden');
+    }
+    removeBanner('ct-channel-banner');
+  }
+
+  function enforceGeneralCardFiltering() {
+    if (window.location.pathname === '/results') return;
+
+    const cardSelector = (SELECTORS.videoRenderers || []).join(', ');
+    if (!cardSelector) return;
+
+    const applyWhitelist =
+      currentMatchers.whitelistOnlyMode && window.location.pathname === '/watch';
+
+    const cards = document.querySelectorAll(cardSelector);
+    for (const card of cards) {
+      const info = extractCardInfo(card);
+      const hide = shouldHideVideoCard(info, currentMatchers, { applyWhitelist });
+      if (hide) {
+        card.classList.add('ct-hidden');
+      }
+    }
+  }
+
+  function formatCompactViews(views) {
+    if (!Number.isFinite(views) || views < 0) return '';
+    if (views >= 1e9) return `${(views / 1e9).toFixed(1).replace(/\.0$/, '')}B views`;
+    if (views >= 1e6) return `${(views / 1e6).toFixed(1).replace(/\.0$/, '')}M views`;
+    if (views >= 1e3) return `${(views / 1e3).toFixed(views >= 1e4 ? 0 : 1).replace(/\.0$/, '')}K views`;
+    return `${views} views`;
+  }
+
+  function formatRelTime(timestampMs) {
+    if (!timestampMs || !Number.isFinite(timestampMs)) return '';
+    const sec = Math.max(0, Math.floor((Date.now() - timestampMs) / 1000));
+    if (sec < 60) return 'just now';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return `${min}m ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr}h ago`;
+    const d = Math.floor(hr / 24);
+    if (d < 7) return `${d}d ago`;
+    const w = Math.floor(d / 7);
+    if (d < 30) return `${w}w ago`;
+    const mo = Math.floor(d / 30);
+    if (mo < 12) return `${mo}mo ago`;
+    return `${Math.floor(d / 365)}y ago`;
+  }
+
+  function formatDur(seconds) {
+    if (!Number.isFinite(seconds) || seconds <= 0) return '';
+    const total = Math.floor(seconds);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
