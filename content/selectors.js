@@ -67,3 +67,72 @@
 
     // Autoplay toggle button inside player controls
     autoplayToggleContainers: [
+      '.ytp-autonav-toggle-button-container'
+    ],
+    autoplayButton: '.ytp-autonav-toggle-button[aria-checked="true"]',
+
+    // Topbar notification bell
+    notificationBell: [
+      'ytd-notification-topbar-button-renderer'
+    ],
+
+    // Sidebar Explore / Trending / promotional entries
+    exploreLinks: [
+      'ytd-guide-entry-renderer:has(a[href="/feed/trending"])',
+      'ytd-guide-entry-renderer:has(a[href="/feed/explore"])',
+      'ytd-guide-entry-renderer:has(a[href="/gaming"])',
+      'ytd-guide-entry-renderer:has(a[href="/podcasts"])',
+      'ytd-guide-entry-renderer:has(a[href*="/feed/storefront"])',
+      'ytd-guide-entry-renderer:has(a[href*="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"])',
+      'ytd-guide-section-renderer:has(a[href="/feed/trending"])',
+      'ytd-guide-section-renderer:has(a[href="/gaming"])'
+    ],
+
+    // Video / channel containers for search, channel, and browse pages (Phase 4)
+    videoRenderers: [
+      'ytd-video-renderer',
+      'ytd-rich-item-renderer',
+      'ytd-grid-video-renderer',
+      'ytd-compact-video-renderer',
+      'ytd-playlist-renderer',
+      'ytd-channel-renderer',
+      'ytd-radio-renderer',
+      'yt-lockup-view-model'
+    ],
+    searchResultsRoot: 'ytd-search #contents ytd-section-list-renderer',
+    searchShelvesToHideInWhitelist: [
+      'ytd-search ytd-shelf-renderer',
+      'ytd-search ytd-horizontal-card-list-renderer',
+      'ytd-search ytd-reel-shelf-renderer',
+      'ytd-search ytd-ad-slot-renderer'
+    ],
+    channelPageRoot: 'ytd-browse[page-subtype="channels"]',
+    channelPageContents: 'ytd-browse[page-subtype="channels"] #contents.ytd-section-list-renderer, ytd-browse[page-subtype="channels"] ytd-rich-grid-renderer, ytd-browse[page-subtype="channels"] ytd-tabbed-page-header',
+    channelPageVideos: 'ytd-browse[page-subtype="channels"] #primary, ytd-browse[page-subtype="channels"] ytd-two-column-browse-results-renderer',
+    channelLinkInCard: [
+      'ytd-channel-name a',
+      '#channel-info a[href*="/@"]',
+      '#channel-info a[href*="/channel/"]',
+      '#text-container a[href*="/@"]',
+      '#text-container a[href*="/channel/"]',
+      'a.yt-simple-endpoint[href^="/@"]',
+      'a.yt-simple-endpoint[href^="/channel/"]',
+      'a[href^="/@"]',
+      'a[href^="/channel/"]'
+    ],
+    channelNameInCard: [
+      'ytd-channel-name #text',
+      'ytd-channel-name yt-formatted-string',
+      '#channel-title #text',
+      '#channel-info #text'
+    ],
+    videoTitleInCard: [
+      '#video-title',
+      'a#video-title-link',
+      'h3 a',
+      '.yt-lockup-metadata-view-model__title'
+    ]
+  };
+
+  root.CleanTubeSelectors = SELECTORS;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
