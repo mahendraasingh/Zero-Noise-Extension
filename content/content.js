@@ -676,3 +676,139 @@
       );
       empty.textContent =
         watchFeedScope === 'channel'
+          ? isSubscribed
+            ? 'No cached videos found for this channel. Open Zero Noise to refresh.'
+            : 'This channel is not in your subscribed list. Switch to All channels.'
+          : 'No videos available yet. Open Zero Noise to refresh your feed.';
+      list.appendChild(empty);
+      box.appendChild(list);
+      return;
+    }
+
+    const useRandomFrame = currentMatchers.filters.randomFrameThumbnails !== false;
+
+    for (const v of videos) {
+      const card = document.createElement('a');
+      card.className = 'ct-watch-card';
+      card.href = `https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}`;
+
+      const thumb = document.createElement('div');
+      thumb.className = 'ct-watch-thumb';
+      const img = document.createElement('img');
+      img.alt = v.title || '';
+      img.loading = 'lazy';
+
+      const originalThumb =
+        v.thumbnail || `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hqdefault.jpg`;
+      if (useRandomFrame) {
+        let h = 0;
+        const s = `${v.id}:${watchSessionSeed}`;
+        for (let i = 0; i < s.length; i++) {
+          h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+        }
+        const frame = (Math.abs(h) % 3) + 1;
+        const candidates = [
+          `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/hq${frame}.jpg`,
+          `https://i.ytimg.com/vi/${encodeURIComponent(v.id)}/${frame}.jpg`,
+          originalThumb
+        ];
+        let step = 0;
+        img.src = candidates[0];
+        img.addEventListener('error', () => {
+          step += 1;
+          if (step < candidates.length) img.src = candidates[step];
+        });
+      } else {
+        img.src = originalThumb;
+      }
+      thumb.appendChild(img);
+
+      const durText = formatDur(v.durationSeconds);
+      if (durText) {
+        const dur = document.createElement('span');
+        dur.className = 'ct-watch-dur';
+        dur.textContent = durText;
+        thumb.appendChild(dur);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'ct-watch-info';
+      const vt = document.createElement('div');
+      vt.className = 'ct-watch-video-title';
+      vt.textContent = v.title || '';
+      const ch = document.createElement('div');
+      ch.className = 'ct-watch-channel';
+      ch.textContent = v.channelName || '';
+
+      const metaParts = [];
+      const viewsStr = formatCompactViews(v.views);
+      if (viewsStr) metaParts.push(viewsStr);
+      const timeStr = v.publishedText || formatRelTime(v.publishedMs);
+      if (timeStr) metaParts.push(timeStr);
+      const meta = document.createElement('div');
+      meta.className = 'ct-watch-meta';
+      meta.textContent = metaParts.join(' · ');
+
+      info.appendChild(vt);
+      info.appendChild(ch);
+      info.appendChild(meta);
+
+      card.appendChild(thumb);
+      card.appendChild(info);
+      list.appendChild(card);
+    }
+
+    box.appendChild(list);
+  }
+
+  function enforceWatchSidebar() {
+    if (window.location.pathname !== '/watch') {
+      document.getElementById('ct-watch-feed')?.remove();
+      return;
+    }
+
+    const secondary = SELECTORS.watchSecondary
+      ? document.querySelector(SELECTORS.watchSecondary)
+      : null;
+    if (!secondary) return;
+
+    if (!currentMatchers.filters.hideRelatedSidebar) {
+      secondary.classList.remove('ct-hidden');
+      document.getElementById('ct-watch-feed')?.remove();
+      return;
+    }
+
+    // Keep #secondary visible so CleanTube's sorted feed renders in place of YouTube's #related
+    secondary.classList.remove('ct-hidden');
+    renderCleanTubeWatchFeed(secondary);
+  }
+
+  function enforceDisableAutoplay() {
+    if (!currentMatchers.filters.disableAutoplay || window.location.pathname !== '/watch') return;
+    if (!SELECTORS.autoplayButton) return;
+    const btn = document.querySelector(SELECTORS.autoplayButton);
+    if (btn instanceof HTMLElement) {
+      btn.click();
+    }
+  }
+
+  function recordCurrentWatchVideo() {
+    if (window.location.pathname !== '/watch') return;
+    const videoId = new URLSearchParams(window.location.search).get('v');
+    if (!videoId || videoId === lastRecordedWatchId) return;
+    lastRecordedWatchId = videoId;
+    try {
+      chrome.runtime.sendMessage({
+        type: 'SET_WATCHED',
+        videoId,
+        watched: true
+      });
+    } catch {
+      // Ignore if context invalidated
+    }
+  }
+
+  function rewriteThumbnailsToRandomFrames() {
+    const enabled = currentMatchers.filters.randomFrameThumbnails !== false;
+    const imgs = document.querySelectorAll('ytd-thumbnail img, yt-thumbnail-view-model img, img.yt-core-image');
+
