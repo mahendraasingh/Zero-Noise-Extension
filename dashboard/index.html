@@ -98,3 +98,102 @@
               placeholder="Paste channel URL, @handle, or channel ID"
               spellcheck="false"
               required
+            >
+            <label class="sr-only" for="addChannelGroup">Channel category</label>
+            <select id="addChannelGroup" class="select-input"></select>
+            <button id="addChannelBtn" type="submit" class="btn btn-primary">
+              Add Channel
+            </button>
+            <button id="syncSubscriptionsBtn" type="button" class="btn btn-secondary">
+              Sync Subscriptions
+            </button>
+          </div>
+          <div id="statusLog" class="status-text" aria-live="polite">
+            Automatically syncs with your signed-in YouTube subscriptions, or add channels manually.
+          </div>
+        </form>
+
+        <div class="card-box">
+          <div class="card-head">
+            <h2>Categories</h2>
+            <form id="addGroupForm" class="inline-form" autocomplete="off">
+              <input
+                id="groupNameInput"
+                type="text"
+                class="text-input-sm"
+                placeholder="New category name"
+                spellcheck="false"
+              >
+              <button type="submit" class="btn btn-secondary">Add Category</button>
+            </form>
+          </div>
+          <div id="groupsList" class="groups-grid" aria-label="Channel categories"></div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input
+              id="channelSearch"
+              type="search"
+              class="text-input-sm"
+              placeholder="Search channels"
+              spellcheck="false"
+            >
+            <select id="channelGroupFilter" class="select-input" aria-label="Filter channels by category">
+              <option value="all">All categories</option>
+            </select>
+          </div>
+          <span id="channelListMeta" class="meta-count">0 channels</span>
+        </div>
+
+        <div id="channelList" class="list-box" aria-label="Saved channels"></div>
+      </section>
+
+      <!-- FILTERS SECTION -->
+      <section id="panel-filters" class="panel" role="tabpanel" hidden>
+        <div class="panel-header">
+          <h1>Content Filters</h1>
+          <p class="subtitle">
+            Control what Zero Noise hides or blocks across YouTube and your feed.
+          </p>
+        </div>
+
+        <div class="list-box" id="filterToggleList">
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Block all Shorts</span>
+              <span class="toggle-desc">Hide Shorts everywhere and redirect Shorts URLs to the regular video player.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="blockShorts">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Replace YouTube homepage</span>
+              <span class="toggle-desc">Redirect the YouTube homepage to your Zero Noise feed and hide home recommendations.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="hideHomeRecommendations">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Hide sidebar related videos</span>
+              <span class="toggle-desc">Remove recommended videos next to the player while keeping playlist panels.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="hideRelatedSidebar">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Hide comments</span>
+              <span class="toggle-desc">Remove the comment section below videos on the watch page.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="hideComments">
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <span class="toggle-title">Hide end screen cards</span>
+              <span class="toggle-desc">Hide clickable video cards and end screen overlays inside the video player.</span>
+            </div>
+            <input type="checkbox" class="switch-input filter-toggle" data-filter="hideEndScreens">
