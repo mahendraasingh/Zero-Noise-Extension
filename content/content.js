@@ -812,3 +812,138 @@
     const enabled = currentMatchers.filters.randomFrameThumbnails !== false;
     const imgs = document.querySelectorAll('ytd-thumbnail img, yt-thumbnail-view-model img, img.yt-core-image');
 
+    if (!enabled) {
+      for (const img of imgs) {
+        if (img.dataset.ctOrigSrc) {
+          img.src = img.dataset.ctOrigSrc;
+          delete img.dataset.ctOrigSrc;
+          delete img.dataset.ctFrameDone;
+        }
+      }
+      return;
+    }
+
+    for (const img of imgs) {
+      if (img.dataset.ctFrameDone) continue;
+      const src = img.getAttribute('src') || img.src || '';
+      const match = src.match(/^https:\/\/i\d*\.ytimg\.com\/vi(?:_webp)?\/([A-Za-z0-9_-]{11})\/(?!hq[123]\.|[123]\.)/i);
+      if (!match?.[1]) continue;
+
+      const videoId = match[1];
+      let hash = 0;
+      for (let i = 0; i < videoId.length; i++) {
+        hash = ((hash << 5) - hash + videoId.charCodeAt(i)) | 0;
+      }
+      const frame = (Math.abs(hash) % 3) + 1;
+
+      img.dataset.ctOrigSrc = src;
+      img.dataset.ctFrameDone = '1';
+      img.addEventListener(
+        'error',
+        () => {
+          if (img.dataset.ctOrigSrc) {
+            img.src = img.dataset.ctOrigSrc;
+          }
+        },
+        { once: true }
+      );
+      img.src = `https://i.ytimg.com/vi/${videoId}/hq${frame}.jpg`;
+    }
+  }
+
+  function runDomSweep() {
+    sweepScheduled = false;
+    if (!document.body) return;
+
+    if (currentMatchers.filters.blockShorts) {
+      hideMatchingElements(SELECTORS.shortsShelves);
+      hideMatchingElements(SELECTORS.shortsItems);
+      hideMatchingElements(SELECTORS.shortsNavEntries);
+    }
+
+    if (currentMatchers.filters.hideExploreTrending) {
+      hideMatchingElements(SELECTORS.exploreLinks);
+    }
+
+    enforceWatchSidebar();
+    enforceDisableAutoplay();
+    enforceSearchFiltering();
+    enforceChannelPageFiltering();
+    enforceGeneralCardFiltering();
+    rewriteThumbnailsToRandomFrames();
+    recordCurrentWatchVideo();
+  }
+
+  function scheduleSweep() {
+    if (sweepScheduled) return;
+    sweepScheduled = true;
+    requestAnimationFrame(runDomSweep);
+  }
+
+  async function loadSettings() {
+    try {
+      const [raw, localRaw] = await Promise.all([
+        chrome.storage.sync.get(null),
+        chrome.storage.local.get(['feedCache'])
+      ]);
+      currentSettings = {
+        channels: decodeChannelsFromRaw(raw),
+        groups: Array.isArray(raw?.groups) ? raw.groups : [],
+        filters: {
+          ...DEFAULT_FILTERS,
+          ...(raw?.filters && typeof raw.filters === 'object' ? raw.filters : {})
+        }
+      };
+      currentFeedCache = localRaw?.feedCache || { videosByChannel: {}, lastFetchedAt: 0 };
+    } catch {
+      currentSettings = { channels: [], groups: [], filters: { ...DEFAULT_FILTERS } };
+    }
+
+    currentMatchers = buildFilterMatchers(currentSettings);
+    applyRootClasses(currentMatchers.filters);
+    if (!checkAndRedirect()) {
+      scheduleSweep();
+    }
+  }
+
+  const observer = new MutationObserver(() => {
+    scheduleSweep();
+  });
+  observer.observe(document.documentElement, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['src']
+  });
+
+  window.addEventListener('yt-navigate-finish', () => {
+    if (!checkAndRedirect()) {
+      scheduleSweep();
+    }
+  });
+
+  window.addEventListener('yt-page-data-updated', () => {
+    if (!checkAndRedirect()) {
+      scheduleSweep();
+    }
+  });
+
+  window.addEventListener('popstate', () => {
+    if (!checkAndRedirect()) {
+      scheduleSweep();
+    }
+  });
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === 'local' && changes.feedCache) {
+      currentFeedCache = changes.feedCache.newValue || { videosByChannel: {}, lastFetchedAt: 0 };
+      scheduleSweep();
+      return;
+    }
+    if (areaName !== 'sync') return;
+    document.querySelectorAll('.ct-hidden').forEach((el) => el.classList.remove('ct-hidden'));
+    loadSettings();
+  });
+
+  loadSettings();
+})(typeof globalThis !== 'undefined' ? globalThis : this);
