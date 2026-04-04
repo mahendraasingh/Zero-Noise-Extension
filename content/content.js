@@ -270,3 +270,138 @@
 
   let currentSettings = { channels: [], groups: [], filters: { ...DEFAULT_FILTERS } };
   let currentFeedCache = { videosByChannel: {}, lastFetchedAt: 0 };
+  let currentMatchers = buildFilterMatchers(currentSettings);
+  let sweepScheduled = false;
+  let lastRecordedWatchId = '';
+  let watchFeedScope = 'all';   // 'all' | 'channel'
+  let watchFeedSort = 'newest'; // 'newest' | 'popular'
+  let lastWatchRenderKey = '';
+  const watchSessionSeed = Math.floor(Math.random() * 100000);
+
+  if (window.location.pathname === '/' && !window.location.search.includes('v=')) {
+    document.documentElement.classList.add('ct-pending-home');
+  }
+
+  function applyRootClasses(filters) {
+    const html = document.documentElement;
+    if (!html) return;
+    html.classList.remove('ct-pending-home');
+    html.classList.toggle('ct-block-shorts', Boolean(filters.blockShorts));
+    html.classList.toggle('ct-hide-home-recs', Boolean(filters.hideHomeRecommendations));
+    html.classList.toggle('ct-hide-sidebar', Boolean(filters.hideRelatedSidebar));
+    html.classList.toggle('ct-hide-comments', Boolean(filters.hideComments));
+    html.classList.toggle('ct-hide-endscreens', Boolean(filters.hideEndScreens));
+    html.classList.toggle('ct-hide-autoplay', Boolean(filters.disableAutoplay));
+    html.classList.toggle('ct-hide-bell', Boolean(filters.hideNotificationBell));
+    html.classList.toggle('ct-hide-explore', Boolean(filters.hideExploreTrending));
+  }
+
+  function checkAndRedirect() {
+    const target = getRedirectTarget(window.location.href, currentMatchers.filters, FEED_URL);
+    if (target && target !== window.location.href) {
+      window.location.replace(target);
+      return true;
+    }
+    return false;
+  }
+
+  function hideMatchingElements(selectorList) {
+    if (!Array.isArray(selectorList) || selectorList.length === 0) return;
+    for (const sel of selectorList) {
+      try {
+        const nodes = document.querySelectorAll(sel);
+        for (const node of nodes) {
+          node.classList.add('ct-hidden');
+        }
+      } catch {
+        // Ignore unsupported pseudo-selectors gracefully
+      }
+    }
+  }
+
+  function extractCardInfo(card) {
+    let title = '';
+    for (const sel of SELECTORS.videoTitleInCard || []) {
+      const el = card.querySelector(sel);
+      if (el?.textContent?.trim()) {
+        title = el.textContent.trim();
+        break;
+      }
+    }
+
+    let channelId = '';
+    let handle = '';
+    for (const sel of SELECTORS.channelLinkInCard || []) {
+      const link = card.querySelector(sel);
+      const href = link?.getAttribute('href');
+      if (href) {
+        const ref = extractChannelRefFromHref(href);
+        if (ref.channelId) channelId = ref.channelId;
+        if (ref.handle) handle = ref.handle;
+        if (channelId || handle) break;
+      }
+    }
+
+    // For ytd-channel-renderer on search pages, check the main channel link too
+    if (!channelId && !handle && card.tagName.toLowerCase() === 'ytd-channel-renderer') {
+      const mainLink = card.querySelector('a#main-link');
+      const ref = extractChannelRefFromHref(mainLink?.getAttribute('href') || '');
+      channelId = ref.channelId;
+      handle = ref.handle;
+    }
+
+    let channelName = '';
+    for (const sel of SELECTORS.channelNameInCard || []) {
+      const el = card.querySelector(sel);
+      if (el?.textContent?.trim()) {
+        channelName = el.textContent.trim();
+        break;
+      }
+    }
+
+    return { title, channelId, handle, channelName };
+  }
+
+  function upsertBanner(id, anchorParent, insertBeforeNode, htmlText, linkHref, linkLabel) {
+    if (!anchorParent) return;
+    let banner = document.getElementById(id);
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = id;
+      banner.className = 'ct-banner';
+      if (insertBeforeNode && insertBeforeNode.parentElement === anchorParent) {
+        anchorParent.insertBefore(banner, insertBeforeNode);
+      } else {
+        anchorParent.prepend(banner);
+      }
+    }
+
+    banner.replaceChildren();
+    const msgWrap = document.createElement('span');
+    const strong = document.createElement('strong');
+    strong.textContent = '[Zero Noise] ';
+    msgWrap.appendChild(strong);
+    msgWrap.appendChild(document.createTextNode(htmlText));
+    banner.appendChild(msgWrap);
+
+    if (linkHref && linkLabel) {
+      const a = document.createElement('a');
+      a.className = 'ct-banner-link';
+      a.href = linkHref;
+      a.textContent = linkLabel;
+      banner.appendChild(a);
+    }
+  }
+
+  function removeBanner(id) {
+    document.getElementById(id)?.remove();
+  }
+
+  function enforceSearchFiltering() {
+    if (window.location.pathname !== '/results') {
+      removeBanner('ct-search-banner');
+      return;
+    }
+
+    const searchRoot = document.querySelector('ytd-search');
+    if (!searchRoot) return;
