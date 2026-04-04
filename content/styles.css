@@ -1,0 +1,87 @@
+/* CleanTube content styles — driven by root classes on <html> */
+
+.ct-hidden {
+  display: none !important;
+}
+
+/* Pre-load home shield before settings resolve to prevent recommendation flicker */
+html.ct-pending-home ytd-browse[page-subtype="home"] {
+  visibility: hidden !important;
+}
+
+/* Hide home recommendations */
+html.ct-hide-home-recs ytd-browse[page-subtype="home"],
+html.ct-hide-home-recs ytd-browse[page-subtype="home"] ytd-rich-grid-renderer {
+  display: none !important;
+}
+
+/* Block all Shorts shelves, items, tabs, and nav entries */
+html.ct-block-shorts ytd-reel-shelf-renderer,
+html.ct-block-shorts ytd-rich-shelf-renderer[is-shorts],
+html.ct-block-shorts ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+html.ct-block-shorts ytd-rich-section-renderer:has(a[href*="/shorts/"]),
+html.ct-block-shorts grid-shelf-view-model:has(a[href*="/shorts/"]),
+html.ct-block-shorts ytm-shorts-lockup-view-model,
+html.ct-block-shorts ytm-shorts-lockup-view-model-v2,
+html.ct-block-shorts ytd-reel-item-renderer,
+html.ct-block-shorts ytd-video-renderer:has(a[href*="/shorts/"]),
+html.ct-block-shorts ytd-grid-video-renderer:has(a[href*="/shorts/"]),
+html.ct-block-shorts ytd-rich-item-renderer:has(a[href*="/shorts/"]),
+html.ct-block-shorts ytd-compact-video-renderer:has(a[href*="/shorts/"]),
+html.ct-block-shorts ytd-guide-entry-renderer:has(a[title="Shorts"]),
+html.ct-block-shorts ytd-guide-entry-renderer:has(a[href="/shorts"]),
+html.ct-block-shorts ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
+html.ct-block-shorts ytd-mini-guide-entry-renderer:has(a[href="/shorts"]),
+html.ct-block-shorts yt-tab-shape[tab-title="Shorts"],
+html.ct-block-shorts tp-yt-paper-tab:has([tab-title="Shorts"]) {
+  display: none !important;
+}
+
+/* Hide watch page related sidebar */
+html.ct-hide-sidebar #secondary #related,
+html.ct-hide-sidebar ytd-watch-next-secondary-results-renderer,
+html.ct-hide-sidebar #secondary-inner > ytd-watch-next-secondary-results-renderer {
+  display: none !important;
+}
+
+/* Hide comments */
+html.ct-hide-comments ytd-comments#comments,
+html.ct-hide-comments #comments {
+  display: none !important;
+}
+
+/* Hide end-screen cards & up-next overlays */
+html.ct-hide-endscreens .ytp-ce-element,
+html.ct-hide-endscreens .ytp-endscreen-content,
+html.ct-hide-endscreens .html5-endscreen,
+html.ct-hide-endscreens .ytp-videowall-still,
+html.ct-hide-endscreens .ytp-suggestion-set,
+html.ct-hide-endscreens .ytp-upnext {
+  display: none !important;
+}
+
+/* Hide autoplay toggle & prevent autoplay */
+html.ct-hide-autoplay .ytp-autonav-toggle-button-container {
+  display: none !important;
+}
+
+/* Hide notification bell */
+html.ct-hide-bell ytd-notification-topbar-button-renderer {
+  display: none !important;
+}
+
+/* Hide Explore / Trending / promotional sidebar entries */
+html.ct-hide-explore ytd-guide-entry-renderer:has(a[href="/feed/trending"]),
+html.ct-hide-explore ytd-guide-entry-renderer:has(a[href="/feed/explore"]),
+html.ct-hide-explore ytd-guide-entry-renderer:has(a[href="/gaming"]),
+html.ct-hide-explore ytd-guide-entry-renderer:has(a[href="/podcasts"]),
+html.ct-hide-explore ytd-guide-entry-renderer:has(a[href*="/feed/storefront"]),
+html.ct-hide-explore ytd-guide-entry-renderer:has(a[href*="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]),
+html.ct-hide-explore ytd-guide-section-renderer:has(a[href="/feed/trending"]),
+html.ct-hide-explore ytd-guide-section-renderer:has(a[href="/gaming"]) {
+  display: none !important;
+}
+
+/* Phase 4: CleanTube whitelist/blocklist notice banner */
+.ct-banner {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
