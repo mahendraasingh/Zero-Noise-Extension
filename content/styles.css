@@ -85,3 +85,90 @@ html.ct-hide-explore ytd-guide-section-renderer:has(a[href="/gaming"]) {
 /* Phase 4: CleanTube whitelist/blocklist notice banner */
 .ct-banner {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  background: #0c0e12;
+  color: #e6edf3;
+  border: 1px solid #232a35;
+  border-left: 3px solid #ff6600;
+  border-radius: 3px;
+  padding: 10px 14px;
+  margin: 12px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ct-banner strong {
+  color: #ff6600;
+}
+
+.ct-banner-muted {
+  color: #8b949e;
+}
+
+.ct-banner-link {
+  color: #ff6600;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.ct-banner-link:hover {
+  text-decoration: underline;
+}
+
+/* CleanTube sorted Up Next feed injected into YouTube watch page #secondary */
+.ct-watch-feed {
+  font-family: 'Roboto', Arial, sans-serif;
+  color: var(--yt-spec-text-primary, #f1f1f1);
+  margin-top: 4px;
+}
+
+.ct-watch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.ct-watch-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.ct-watch-home-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--yt-spec-call-to-action, #3ea6ff);
+  text-decoration: none;
+}
+
+.ct-watch-home-link:hover {
+  text-decoration: underline;
+}
+
+.ct-watch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ct-watch-chip {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--yt-spec-badge-chip-background, rgba(255, 255, 255, 0.1));
+  color: var(--yt-spec-text-primary, #f1f1f1);
+}
+
+.ct-watch-chip:hover {
