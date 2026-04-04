@@ -541,3 +541,138 @@
     const h = Math.floor(total / 3600);
     const m = Math.floor((total % 3600) / 60);
     const s = total % 60;
+    return h > 0
+      ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+      : `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function getWatchPageOwnerChannelId() {
+    const ownerLink = document.querySelector(
+      'ytd-video-owner-renderer a[href*="/channel/"], ytd-video-owner-renderer a[href*="/@"]'
+    );
+    const href = ownerLink?.getAttribute('href') || '';
+    const ref = extractChannelRefFromHref(href);
+    if (ref.channelId) return ref.channelId;
+    if (ref.handle) {
+      const ch = (currentSettings.channels || []).find(
+        (c) => (c.handle || '').toLowerCase() === ref.handle
+      );
+      if (ch) return ch.id;
+    }
+    return '';
+  }
+
+  function buildSidebarSortedVideos(currentVideoId, currentChannelId) {
+    const channels = currentSettings.channels || [];
+    const groups = currentSettings.groups || [];
+    const enabledGroups = new Set(groups.filter((g) => g.enabled !== false).map((g) => g.id));
+    const useChannelScope = watchFeedScope === 'channel' && Boolean(currentChannelId);
+    const items = [];
+
+    for (const ch of channels) {
+      if (currentMatchers.blockedIds.has(ch.id)) continue;
+      if (useChannelScope && ch.id !== currentChannelId) continue;
+      const chGroup = ch.group || 'uncategorized';
+      if (!useChannelScope && enabledGroups.size > 0 && !enabledGroups.has(chGroup)) continue;
+
+      const list = currentFeedCache?.videosByChannel?.[ch.id] || [];
+      for (const v of list) {
+        if (!v?.id || v.id === currentVideoId) continue;
+        if (currentMatchers.filters.blockShorts && v.isShort) continue;
+        const titleLower = (v.title || '').toLowerCase();
+        if (
+          currentMatchers.keywords.length > 0 &&
+          currentMatchers.keywords.some((kw) => titleLower.includes(kw))
+        ) {
+          continue;
+        }
+        items.push({
+          ...v,
+          channelName: ch.name || v.channelName || ch.id
+        });
+      }
+    }
+
+    if (watchFeedSort === 'popular') {
+      items.sort((a, b) => {
+        const diff = (b.views || 0) - (a.views || 0);
+        return diff !== 0 ? diff : (b.publishedMs || 0) - (a.publishedMs || 0);
+      });
+    } else {
+      items.sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0));
+    }
+
+    return items.slice(0, 24);
+  }
+
+  function renderCleanTubeWatchFeed(secondary, force = false) {
+    const host = secondary.querySelector('#secondary-inner') || secondary;
+    if (!host) return;
+
+    const currentVideoId = new URLSearchParams(window.location.search).get('v') || '';
+    const currentChannelId = getWatchPageOwnerChannelId();
+    const renderKey = `${currentVideoId}|${currentChannelId}|${watchFeedScope}|${watchFeedSort}|${currentFeedCache?.lastFetchedAt || 0}|${(currentSettings.channels || []).length}|${currentMatchers.filters.randomFrameThumbnails !== false}`;
+
+    let box = document.getElementById('ct-watch-feed');
+    if (box && !force && lastWatchRenderKey === renderKey) {
+      return;
+    }
+    lastWatchRenderKey = renderKey;
+
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ct-watch-feed';
+      box.className = 'ct-watch-feed';
+      const related = host.querySelector('#related, ytd-watch-next-secondary-results-renderer');
+      if (related) {
+        host.insertBefore(box, related);
+      } else {
+        host.appendChild(box);
+      }
+    }
+
+    box.replaceChildren();
+
+    const head = document.createElement('div');
+    head.className = 'ct-watch-head';
+    const title = document.createElement('h2');
+    title.className = 'ct-watch-title';
+    title.textContent = 'Your Feed';
+    const homeLink = document.createElement('a');
+    homeLink.className = 'ct-watch-home-link';
+    homeLink.href = FEED_URL;
+    homeLink.textContent = 'Open Zero Noise';
+    head.appendChild(title);
+    head.appendChild(homeLink);
+    box.appendChild(head);
+
+    const chips = document.createElement('div');
+    chips.className = 'ct-watch-chips';
+    const chipDefs = [
+      { label: 'All channels', active: watchFeedScope === 'all', onClick: () => { watchFeedScope = 'all'; renderCleanTubeWatchFeed(secondary, true); } },
+      { label: 'This channel', active: watchFeedScope === 'channel', onClick: () => { watchFeedScope = 'channel'; renderCleanTubeWatchFeed(secondary, true); } },
+      { label: 'Latest', active: watchFeedSort === 'newest', onClick: () => { watchFeedSort = 'newest'; renderCleanTubeWatchFeed(secondary, true); } },
+      { label: 'Popular', active: watchFeedSort === 'popular', onClick: () => { watchFeedSort = 'popular'; renderCleanTubeWatchFeed(secondary, true); } }
+    ];
+    for (const def of chipDefs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `ct-watch-chip${def.active ? ' is-active' : ''}`;
+      btn.textContent = def.label;
+      btn.addEventListener('click', def.onClick);
+      chips.appendChild(btn);
+    }
+    box.appendChild(chips);
+
+    const list = document.createElement('div');
+    list.className = 'ct-watch-list';
+    const videos = buildSidebarSortedVideos(currentVideoId, currentChannelId);
+
+    if (videos.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'ct-watch-empty';
+      const isSubscribed = Boolean(
+        currentChannelId && (currentSettings.channels || []).some((c) => c.id === currentChannelId)
+      );
+      empty.textContent =
+        watchFeedScope === 'channel'
