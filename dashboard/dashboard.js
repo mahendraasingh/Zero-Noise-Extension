@@ -758,3 +758,154 @@ function handleDownloadExport() {
   setInlineStatus(els.ioStatus, 'Settings JSON downloaded.', 'ok');
 }
 
+async function handleCopyExport() {
+  const json = JSON.stringify(buildExportPayload(), null, 2);
+  try {
+    await navigator.clipboard.writeText(json);
+    setInlineStatus(els.ioStatus, 'Settings JSON copied to clipboard.', 'ok');
+  } catch (err) {
+    setInlineStatus(els.ioStatus, err.message, 'error');
+  }
+}
+
+async function handleImportFile(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    els.importJsonTextarea.value = text;
+    setInlineStatus(els.ioStatus, `Loaded ${file.name}. Click Import Settings to apply.`, 'neutral');
+  } catch (err) {
+    setInlineStatus(els.ioStatus, err.message, 'error');
+  }
+}
+
+async function handleApplyImport() {
+  const raw = els.importJsonTextarea.value.trim();
+  if (!raw) {
+    setInlineStatus(els.ioStatus, 'Paste JSON or choose a file first.', 'error');
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    setInlineStatus(els.ioStatus, `Invalid JSON: ${err.message}`, 'error');
+    return;
+  }
+
+  els.importApplyBtn.disabled = true;
+  setInlineStatus(els.ioStatus, 'Importing settings and refreshing feed...', 'neutral');
+  try {
+    const res = await sendMessage({ type: 'IMPORT_SETTINGS', data: parsed });
+    currentSettings = res.settings;
+    renderAll();
+    await refreshLocalStats();
+    setInlineStatus(
+      els.ioStatus,
+      `Imported ${currentSettings.channels.length} channels and ${currentSettings.groups.length} categories.`,
+      'ok'
+    );
+  } catch (err) {
+    setInlineStatus(els.ioStatus, `Import failed: ${err.message}`, 'error');
+  } finally {
+    els.importApplyBtn.disabled = false;
+  }
+}
+
+async function refreshLocalStats() {
+  try {
+    const stats = await sendMessage({ type: 'GET_STATS' });
+    const synced = stats.lastFetchedAt
+      ? new Date(stats.lastFetchedAt).toLocaleString()
+      : 'Never';
+    els.localStatsText.textContent = `${stats.cachedVideoCount} cached videos · ${stats.watchedCount} watched videos · Last sync: ${synced}`;
+  } catch {
+    els.localStatsText.textContent = 'Unable to read local stats.';
+  }
+}
+
+async function handleClearWatched() {
+  try {
+    await sendMessage({ type: 'CLEAR_WATCHED' });
+    await refreshLocalStats();
+    setInlineStatus(els.ioStatus, 'Cleared watch history.', 'ok');
+  } catch (err) {
+    setInlineStatus(els.ioStatus, err.message, 'error');
+  }
+}
+
+async function handleClearCache() {
+  try {
+    await sendMessage({ type: 'CLEAR_CACHE' });
+    await refreshLocalStats();
+    setInlineStatus(els.ioStatus, 'Cleared local video cache.', 'ok');
+  } catch (err) {
+    setInlineStatus(els.ioStatus, err.message, 'error');
+  }
+}
+
+async function init() {
+  for (const tab of els.tabs) {
+    tab.addEventListener('click', () => switchTab(tab.dataset.tab));
+  }
+
+  els.themeToggleBtn.addEventListener('click', async () => {
+    const cur = currentSettings?.feed?.theme === 'light' ? 'light' : 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    try {
+      const res = await sendMessage({ type: 'UPDATE_FEED_SETTINGS', feed: { theme: next } });
+      currentSettings = res.settings;
+      applyTheme(next);
+    } catch (err) {
+      setStatus(`Failed to save theme: ${err.message}`, 'error');
+    }
+  });
+
+  els.addForm.addEventListener('submit', handleAddChannel);
+  els.addGroupForm.addEventListener('submit', handleAddGroup);
+  els.channelSearch.addEventListener('input', (e) => {
+    searchQuery = e.target.value;
+    renderChannels();
+  });
+  els.channelGroupFilter.addEventListener('change', (e) => {
+    selectedGroupFilter = e.target.value;
+    renderChannels();
+  });
+
+  for (const checkbox of els.filterToggles) {
+    checkbox.addEventListener('change', () => handleFilterToggle(checkbox));
+  }
+  els.keywordForm.addEventListener('submit', handleAddKeywords);
+  els.blockChannelForm.addEventListener('submit', handleBlockChannel);
+
+  els.feedSettingsForm.addEventListener('submit', handleSaveFeedSettings);
+  els.refreshFeedNowBtn.addEventListener('click', handleRefreshFeedNow);
+  els.syncSubscriptionsBtn.addEventListener('click', handleSyncSubscriptions);
+
+  els.exportDownloadBtn.addEventListener('click', handleDownloadExport);
+  els.exportCopyBtn.addEventListener('click', handleCopyExport);
+  els.importFileInput.addEventListener('change', handleImportFile);
+  els.importApplyBtn.addEventListener('click', handleApplyImport);
+  els.clearWatchedBtn.addEventListener('click', handleClearWatched);
+  els.clearCacheBtn.addEventListener('click', handleClearCache);
+
+  try {
+    const res = await sendMessage({ type: 'GET_SETTINGS' });
+    currentSettings = res.settings;
+  } catch {
+    currentSettings = await getSettings();
+  }
+  renderAll();
+  refreshLocalStats();
+
+  onSettingsChanged(async () => {
+    currentSettings = await getSettings();
+    renderAll();
+  });
+}
+
+init().catch((err) => {
+  setStatus(`Initialization failed: ${err.message}`, 'error');
+});
