@@ -150,3 +150,155 @@ function renderGroups() {
   const groups = currentSettings?.groups || [];
   const channels = currentSettings?.channels || [];
 
+  const counts = new Map();
+  for (const ch of channels) {
+    const gid = ch.group || 'uncategorized';
+    counts.set(gid, (counts.get(gid) || 0) + 1);
+  }
+
+  const prevAddGroup = els.addChannelGroup.value || 'uncategorized';
+  els.addChannelGroup.replaceChildren();
+  for (const g of groups) {
+    const opt = document.createElement('option');
+    opt.value = g.id;
+    opt.textContent = g.name;
+    els.addChannelGroup.appendChild(opt);
+  }
+  if (groups.some((g) => g.id === prevAddGroup)) {
+    els.addChannelGroup.value = prevAddGroup;
+  }
+
+  const prevFilter = selectedGroupFilter;
+  els.channelGroupFilter.replaceChildren();
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = 'All categories';
+  els.channelGroupFilter.appendChild(allOpt);
+  for (const g of groups) {
+    const opt = document.createElement('option');
+    opt.value = g.id;
+    opt.textContent = g.name;
+    els.channelGroupFilter.appendChild(opt);
+  }
+  if ([...els.channelGroupFilter.options].some((o) => o.value === prevFilter)) {
+    els.channelGroupFilter.value = prevFilter;
+  } else {
+    selectedGroupFilter = 'all';
+    els.channelGroupFilter.value = 'all';
+  }
+
+  els.groupsList.replaceChildren();
+  for (const group of groups) {
+    const pill = document.createElement('div');
+    pill.className = `group-pill${group.enabled === false ? ' is-disabled' : ''}`;
+
+    const label = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = group.enabled !== false;
+    cb.addEventListener('change', async () => {
+      try {
+        const res = await sendMessage({
+          type: 'TOGGLE_GROUP',
+          groupId: group.id,
+          enabled: cb.checked
+        });
+        currentSettings = res.settings;
+        renderAll();
+        setStatus(
+          `${group.name} ${cb.checked ? 'enabled' : 'disabled'}.`,
+          'ok'
+        );
+      } catch (err) {
+        cb.checked = !cb.checked;
+        setStatus(`Error toggling category: ${err.message}`, 'error');
+      }
+    });
+
+    const nameSpan = document.createElement('span');
+    nameSpan.textContent = group.name;
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'group-count';
+    countSpan.textContent = `${counts.get(group.id) || 0}`;
+
+    label.appendChild(cb);
+    label.appendChild(nameSpan);
+    label.appendChild(countSpan);
+    pill.appendChild(label);
+
+    if (group.id !== 'uncategorized') {
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chip-del';
+      delBtn.title = `Delete ${group.name}`;
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', async () => {
+        try {
+          const res = await sendMessage({ type: 'DELETE_GROUP', groupId: group.id });
+          currentSettings = res.settings;
+          renderAll();
+          setStatus(`Deleted category ${group.name}. Channels moved to Uncategorized.`, 'neutral');
+        } catch (err) {
+          setStatus(`Error deleting category: ${err.message}`, 'error');
+        }
+      });
+      pill.appendChild(delBtn);
+    }
+
+    els.groupsList.appendChild(pill);
+  }
+}
+
+function renderChannels() {
+  const channels = currentSettings?.channels || [];
+  const groups = currentSettings?.groups || [];
+  const total = channels.length;
+  els.channelCountBadge.textContent = `${total} ${total === 1 ? 'channel' : 'channels'}`;
+
+  const q = searchQuery.trim().toLowerCase();
+  const filtered = channels.filter((c) => {
+    if (selectedGroupFilter !== 'all' && (c.group || 'uncategorized') !== selectedGroupFilter) {
+      return false;
+    }
+    if (!q) return true;
+    const hay = `${c.name || ''} ${c.handle || ''} ${c.id || ''} ${c.group || ''}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  els.channelListMeta.textContent =
+    q || selectedGroupFilter !== 'all'
+      ? `${filtered.length} of ${total} channels`
+      : `${total} ${total === 1 ? 'channel' : 'channels'}`;
+
+  els.channelList.replaceChildren();
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent =
+      total === 0
+        ? 'No channels added yet. Paste a YouTube channel URL, @handle, or ID above.'
+        : 'No saved channels match your search or category filter.';
+    els.channelList.appendChild(empty);
+    return;
+  }
+
+  const ordered = [...filtered].reverse();
+
+  for (const channel of ordered) {
+    const row = document.createElement('div');
+    row.className = 'channel-row';
+
+    const main = document.createElement('div');
+    main.className = 'channel-main';
+    main.appendChild(createAvatarNode(channel));
+
+    const info = document.createElement('div');
+    info.className = 'channel-info';
+
+    const titleLine = document.createElement('div');
+    titleLine.className = 'channel-title-line';
+
+    const nameLink = document.createElement('a');
+    nameLink.className = 'channel-name';
