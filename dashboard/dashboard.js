@@ -606,3 +606,155 @@ async function handleRemoveChannel(channel) {
     setStatus(`Removed ${channel.name || channel.id}.`, 'neutral');
   } catch (err) {
     setStatus(`Failed to remove channel: ${err.message}`, 'error');
+  }
+}
+
+async function handleFilterToggle(checkbox) {
+  const key = checkbox.dataset.filter;
+  if (!key) return;
+  checkbox.disabled = true;
+  try {
+    const res = await sendMessage({
+      type: 'UPDATE_FILTERS',
+      filters: { [key]: checkbox.checked }
+    });
+    currentSettings = res.settings;
+    renderFilters();
+    setInlineStatus(els.filtersStatus, 'Filter settings saved.', 'ok');
+  } catch (err) {
+    checkbox.checked = !checkbox.checked;
+    setInlineStatus(err.message, 'error');
+  } finally {
+    checkbox.disabled = false;
+  }
+}
+
+async function handleAddKeywords(event) {
+  event.preventDefault();
+  const raw = els.keywordInput.value.trim();
+  if (!raw) return;
+
+  const incoming = raw
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (incoming.length === 0) return;
+
+  const existing = currentSettings?.filters?.keywordBlocklist || [];
+  const merged = Array.from(new Set([...existing, ...incoming]));
+  els.keywordInput.value = '';
+  await saveFilterPatch(
+    { keywordBlocklist: merged },
+    `Added ${incoming.length} keyword${incoming.length === 1 ? '' : 's'} to blocklist.`
+  );
+}
+
+async function handleBlockChannel(event) {
+  event.preventDefault();
+  const raw = els.blockChannelInput.value.trim();
+  if (!raw) return;
+
+  els.blockChannelBtn.disabled = true;
+  try {
+    const res = await sendMessage({ type: 'RESOLVE_AND_BLOCK_CHANNEL', input: raw });
+    currentSettings = res.settings;
+    els.blockChannelInput.value = '';
+    renderFilters();
+    setInlineStatus(els.filtersStatus, `Blocked ${res.entry.name || res.entry.id}.`, 'ok');
+  } catch (err) {
+    setInlineStatus(els.filtersStatus, err.message, 'error');
+  } finally {
+    els.blockChannelBtn.disabled = false;
+  }
+}
+
+async function handleSaveFeedSettings(event) {
+  event.preventDefault();
+  const patch = {
+    videosPerChannel: Math.max(1, Math.min(50, Number(els.feedVideosPerChannel.value) || 15)),
+    maxAgeDays: Math.max(0, Number(els.feedMaxAgeDays.value) || 0),
+    sortOrder: ['newest', 'popular', 'byChannel'].includes(els.feedSortOrder.value)
+      ? els.feedSortOrder.value
+      : 'newest',
+    viewMode: els.feedViewMode.value === 'list' ? 'list' : 'grid',
+    autoRefreshMinutes: Math.max(5, Math.min(720, Number(els.feedAutoRefreshMinutes.value) || 30))
+  };
+
+  try {
+    const res = await sendMessage({ type: 'UPDATE_FEED_SETTINGS', feed: patch });
+    currentSettings = res.settings;
+    renderFeedSettings();
+    setInlineStatus(els.feedSettingsStatus, 'Feed settings saved.', 'ok');
+  } catch (err) {
+    setInlineStatus(els.feedSettingsStatus, err.message, 'error');
+  }
+}
+
+async function handleSyncSubscriptions() {
+  els.syncSubscriptionsBtn.disabled = true;
+  setStatus('Syncing your YouTube subscriptions...', 'neutral');
+  try {
+    const res = await sendMessage({ type: 'SYNC_SUBSCRIPTIONS' });
+    if (res.settings) {
+      currentSettings = res.settings;
+      renderAll();
+    }
+    if (res.signedIn === false) {
+      setStatus('Sign in to YouTube in this browser first, then click Sync Subscriptions.', 'error');
+    } else {
+      setStatus(`Synced ${res.count ?? currentSettings?.channels?.length ?? 0} subscribed channels from YouTube.`, 'ok');
+    }
+  } catch (err) {
+    setStatus(`Sync failed: ${err.message}`, 'error');
+  } finally {
+    els.syncSubscriptionsBtn.disabled = false;
+  }
+}
+
+async function handleRefreshFeedNow() {
+  els.refreshFeedNowBtn.disabled = true;
+  setInlineStatus(els.feedSettingsStatus, 'Refreshing video cache...', 'neutral');
+  try {
+    const res = await sendMessage({ type: 'REFRESH_FEED' });
+    const count = Object.values(res.cache?.videosByChannel || {}).reduce(
+      (sum, list) => sum + list.length,
+      0
+    );
+    const errCount = Object.keys(res.cache?.errors || {}).length;
+    const errText = errCount > 0 ? ` (${errCount} errors)` : '';
+    setInlineStatus(
+      els.feedSettingsStatus,
+      `Cached ${count} videos${errText}.`,
+      errCount > 0 ? 'error' : 'ok'
+    );
+  } catch (err) {
+    setInlineStatus(els.feedSettingsStatus, `Refresh failed: ${err.message}`, 'error');
+  } finally {
+    els.refreshFeedNowBtn.disabled = false;
+  }
+}
+
+function buildExportPayload() {
+  return {
+    version: currentSettings?.version ?? 1,
+    exportedAt: new Date().toISOString(),
+    channels: currentSettings?.channels || [],
+    groups: currentSettings?.groups || [],
+    filters: currentSettings?.filters || {},
+    feed: currentSettings?.feed || {}
+  };
+}
+
+function handleDownloadExport() {
+  const json = JSON.stringify(buildExportPayload(), null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const dateStr = new Date().toISOString().slice(0, 10);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `zeronoise-settings-${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  setInlineStatus(els.ioStatus, 'Settings JSON downloaded.', 'ok');
+}
+
