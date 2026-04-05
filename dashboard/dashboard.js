@@ -302,3 +302,155 @@ function renderChannels() {
 
     const nameLink = document.createElement('a');
     nameLink.className = 'channel-name';
+    nameLink.href = `https://www.youtube.com/channel/${encodeURIComponent(channel.id)}`;
+    nameLink.target = '_blank';
+    nameLink.rel = 'noopener noreferrer';
+    nameLink.textContent = channel.name || channel.id;
+    titleLine.appendChild(nameLink);
+
+    if (channel.handle) {
+      const handleSpan = document.createElement('span');
+      handleSpan.className = 'channel-handle';
+      handleSpan.textContent = channel.handle;
+      titleLine.appendChild(handleSpan);
+    }
+
+    const sub = document.createElement('div');
+    sub.className = 'channel-sub';
+
+    const idBtn = document.createElement('button');
+    idBtn.type = 'button';
+    idBtn.className = 'channel-id-btn';
+    idBtn.title = 'Copy channel ID';
+    idBtn.textContent = channel.id;
+    idBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(channel.id);
+        setStatus(`Copied ${channel.id} (${channel.name}).`, 'ok');
+      } catch {
+        setStatus(`Channel ID: ${channel.id}`, 'neutral');
+      }
+    });
+    sub.appendChild(idBtn);
+
+    info.appendChild(titleLine);
+    info.appendChild(sub);
+    main.appendChild(info);
+
+    const actions = document.createElement('div');
+    actions.className = 'channel-actions';
+
+    const groupSelect = document.createElement('select');
+    groupSelect.className = 'select-input select-inline';
+    groupSelect.title = 'Channel category';
+    for (const g of groups) {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = g.name;
+      groupSelect.appendChild(opt);
+    }
+    groupSelect.value = groups.some((g) => g.id === channel.group)
+      ? channel.group
+      : 'uncategorized';
+
+    groupSelect.addEventListener('change', async () => {
+      try {
+        const res = await sendMessage({
+          type: 'SET_CHANNEL_GROUP',
+          channelId: channel.id,
+          group: groupSelect.value
+        });
+        currentSettings = res.settings;
+        renderAll();
+        setStatus(`Moved ${channel.name} to ${groupSelect.selectedOptions[0]?.textContent}.`, 'ok');
+      } catch (err) {
+        setStatus(`Failed to update category: ${err.message}`, 'error');
+      }
+    });
+    actions.appendChild(groupSelect);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-danger-ghost';
+    removeBtn.textContent = 'Remove';
+    removeBtn.addEventListener('click', () => handleRemoveChannel(channel));
+    actions.appendChild(removeBtn);
+
+    row.appendChild(main);
+    row.appendChild(actions);
+    els.channelList.appendChild(row);
+  }
+}
+
+function renderFilters() {
+  const filters = currentSettings?.filters || {};
+  for (const checkbox of els.filterToggles) {
+    const key = checkbox.dataset.filter;
+    if (key) {
+      checkbox.checked = Boolean(filters[key]);
+    }
+  }
+
+  const keywords = filters.keywordBlocklist || [];
+  els.keywordList.replaceChildren();
+  if (keywords.length === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'meta-count';
+    empty.textContent = 'No blocked keywords.';
+    els.keywordList.appendChild(empty);
+  } else {
+    keywords.forEach((kw, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'kw-chip';
+      chip.appendChild(document.createTextNode(kw));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'chip-del';
+      delBtn.textContent = '×';
+      delBtn.title = `Remove ${kw}`;
+      delBtn.addEventListener('click', async () => {
+        const next = keywords.filter((_, i) => i !== idx);
+        await saveFilterPatch({ keywordBlocklist: next }, `Removed keyword "${kw}".`);
+      });
+
+      chip.appendChild(delBtn);
+      els.keywordList.appendChild(chip);
+    });
+  }
+
+  const blocked = filters.blockedChannels || [];
+  els.blockedChannelsList.replaceChildren();
+  if (blocked.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No blocked channels.';
+    els.blockedChannelsList.appendChild(empty);
+  } else {
+    blocked.forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = 'blocked-row';
+
+      const left = document.createElement('div');
+      const label = typeof entry === 'string' ? entry : entry.name || entry.handle || entry.id;
+      const meta =
+        typeof entry === 'object'
+          ? [entry.handle, entry.id].filter(Boolean).join(' · ')
+          : '';
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = label;
+      left.appendChild(nameSpan);
+
+      if (meta && meta !== label) {
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'blocked-meta';
+        metaSpan.textContent = meta;
+        left.appendChild(metaSpan);
+      }
+
+      const unblockBtn = document.createElement('button');
+      unblockBtn.type = 'button';
+      unblockBtn.className = 'btn-danger-ghost';
+      unblockBtn.textContent = 'Unblock';
+      unblockBtn.addEventListener('click', async () => {
+        try {
