@@ -454,3 +454,155 @@ function renderFilters() {
       unblockBtn.textContent = 'Unblock';
       unblockBtn.addEventListener('click', async () => {
         try {
+          const res = await sendMessage({ type: 'UNBLOCK_CHANNEL', index: idx });
+          currentSettings = res.settings;
+          renderFilters();
+          setInlineStatus(els.filtersStatus, `Unblocked ${label}.`, 'ok');
+        } catch (err) {
+          setInlineStatus(els.filtersStatus, err.message, 'error');
+        }
+      });
+
+      row.appendChild(left);
+      row.appendChild(unblockBtn);
+      els.blockedChannelsList.appendChild(row);
+    });
+  }
+}
+
+function renderFeedSettings() {
+  const feed = currentSettings?.feed || {};
+  els.feedVideosPerChannel.value = String(feed.videosPerChannel ?? 15);
+  els.feedMaxAgeDays.value = String(feed.maxAgeDays ?? 30);
+  els.feedSortOrder.value = ['newest', 'popular', 'byChannel'].includes(feed.sortOrder)
+    ? feed.sortOrder
+    : 'newest';
+  els.feedViewMode.value = feed.viewMode === 'list' ? 'list' : 'grid';
+  els.feedAutoRefreshMinutes.value = String(feed.autoRefreshMinutes ?? 30);
+}
+
+function renderAll() {
+  applyTheme(currentSettings?.feed?.theme);
+  renderGroups();
+  renderChannels();
+  renderFilters();
+  renderFeedSettings();
+}
+
+async function saveFilterPatch(patch, okMessage) {
+  try {
+    const res = await sendMessage({ type: 'UPDATE_FILTERS', filters: patch });
+    currentSettings = res.settings;
+    renderFilters();
+    setInlineStatus(els.filtersStatus, okMessage, 'ok');
+  } catch (err) {
+    setInlineStatus(els.filtersStatus, err.message, 'error');
+  }
+}
+
+function parseBulkChannelTokens(raw) {
+  // Strip markdown link targets like [https://www.youtube.com/@foo](https://www.google.com/...)
+  const cleaned = raw.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const tokens = cleaned
+    .split(/[\s,;]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  return Array.from(new Set(tokens));
+}
+
+async function handleAddChannel(event) {
+  event.preventDefault();
+  const raw = els.channelInput.value.trim();
+  if (!raw) return;
+
+  const tokens = parseBulkChannelTokens(raw);
+  const group = els.addChannelGroup.value || 'uncategorized';
+
+  els.addBtn.disabled = true;
+  els.channelInput.disabled = true;
+
+  if (tokens.length === 1) {
+    setStatus(`Resolving ${tokens[0]}...`, 'neutral');
+    try {
+      const res = await sendMessage({
+        type: 'RESOLVE_AND_ADD_CHANNEL',
+        input: tokens[0],
+        group
+      });
+      currentSettings = res.settings;
+      renderAll();
+
+      if (res.added) {
+        els.channelInput.value = '';
+        setStatus(`Added ${res.channel.name} (${res.channel.id}).`, 'ok');
+      } else {
+        setStatus(`${res.channel.name} is already in your list.`, 'warn');
+      }
+    } catch (err) {
+      setStatus(err.message, 'error');
+    } finally {
+      els.addBtn.disabled = false;
+      els.channelInput.disabled = false;
+      els.channelInput.focus();
+    }
+    return;
+  }
+
+  let addedCount = 0;
+  let dupCount = 0;
+  let failedCount = 0;
+
+  for (let i = 0; i < tokens.length; i++) {
+    setStatus(`Resolving ${i + 1} of ${tokens.length}: ${tokens[i]}...`, 'neutral');
+    try {
+      const res = await sendMessage({
+        type: 'RESOLVE_AND_ADD_CHANNEL',
+        input: tokens[i],
+        group
+      });
+      currentSettings = res.settings;
+      if (res.added) addedCount += 1;
+      else dupCount += 1;
+    } catch {
+      failedCount += 1;
+    }
+  }
+
+  renderAll();
+  els.addBtn.disabled = false;
+  els.channelInput.disabled = false;
+  if (addedCount > 0) els.channelInput.value = '';
+  setStatus(
+    `Added ${addedCount} channels (${dupCount} already saved, ${failedCount} failed).`,
+    failedCount > 0 && addedCount === 0 ? 'error' : 'ok'
+  );
+  els.channelInput.focus();
+}
+
+async function handleAddGroup(event) {
+  event.preventDefault();
+  const name = els.groupNameInput.value.trim();
+  if (!name) return;
+
+  try {
+    const res = await sendMessage({ type: 'ADD_GROUP', name });
+    currentSettings = res.settings;
+    els.groupNameInput.value = '';
+    renderAll();
+    setStatus(`Created category ${name}.`, 'ok');
+  } catch (err) {
+    setStatus(err.message, 'error');
+  }
+}
+
+async function handleRemoveChannel(channel) {
+  try {
+    const res = await sendMessage({
+      type: 'REMOVE_CHANNEL',
+      channelId: channel.id
+    });
+    currentSettings = res.settings;
+    renderAll();
+    setStatus(`Removed ${channel.name || channel.id}.`, 'neutral');
+  } catch (err) {
+    setStatus(`Failed to remove channel: ${err.message}`, 'error');
