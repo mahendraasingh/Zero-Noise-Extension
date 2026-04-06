@@ -1013,3 +1013,148 @@ if (
       renderAll();
     });
 
+    els.navHistoryBtn.addEventListener('click', () => {
+      clearYouTubeSearch();
+      state.navMode = 'history';
+      state.selectedChannelId = '';
+      state.groupFilter = 'all';
+      renderAll();
+    });
+
+    els.navWatchLaterBtn.addEventListener('click', () => {
+      clearYouTubeSearch();
+      state.navMode = 'watchLater';
+      state.selectedChannelId = '';
+      state.groupFilter = 'all';
+      renderAll();
+    });
+
+    els.searchForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      runYouTubeSearch(els.searchInput.value);
+    });
+
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      if (state.youtubeSearch.active) {
+        if (!e.target.value.trim()) {
+          clearYouTubeSearch();
+          renderAll();
+        }
+        return;
+      }
+      renderChips();
+      renderFeed();
+    });
+
+    els.refreshBtn.addEventListener('click', () => {
+      if (state.youtubeSearch.active) {
+        runYouTubeSearch(state.youtubeSearch.query);
+      } else {
+        loadFeed({ forceRefresh: true });
+      }
+    });
+
+    if (els.thumbnailToggleBtn) {
+      els.thumbnailToggleBtn.addEventListener('click', async () => {
+        const cur = state.settings?.filters?.randomFrameThumbnails !== false;
+        const next = !cur;
+        els.thumbnailToggleBtn.disabled = true;
+        try {
+          const res = await sendMessage({
+            type: 'UPDATE_FILTERS',
+            filters: { randomFrameThumbnails: next }
+          });
+          state.settings = res.settings;
+          renderAll();
+        } catch (err) {
+          els.syncStatus.textContent = err.message;
+        } finally {
+          els.thumbnailToggleBtn.disabled = false;
+        }
+      });
+    }
+
+    els.themeToggleBtn.addEventListener('click', () => {
+      const currentTheme = state.settings?.feed?.theme === 'light' ? 'light' : 'dark';
+      updateFeedPreference({ theme: currentTheme === 'dark' ? 'light' : 'dark' });
+    });
+
+    els.filtersDrawerBtn.addEventListener('click', () => {
+      const isHidden = els.filtersDrawer.hidden;
+      els.filtersDrawer.hidden = !isHidden;
+      els.filtersDrawerBtn.setAttribute('aria-expanded', String(isHidden));
+      els.filtersDrawerBtn.classList.toggle('active', isHidden);
+    });
+
+    els.hideWatchedCheckbox.addEventListener('change', (e) => {
+      state.hideWatched = e.target.checked;
+      renderFeed();
+    });
+
+    els.sortSelect.addEventListener('change', (e) => {
+      state.sortOverride = e.target.value;
+      updateFeedPreference({ sortOrder: e.target.value });
+    });
+
+    els.viewSelect.addEventListener('change', (e) => {
+      updateFeedPreference({ viewMode: e.target.value });
+    });
+
+    els.markAllWatchedBtn.addEventListener('click', handleMarkVisibleWatched);
+
+    els.channelTabLatest.addEventListener('click', () => {
+      state.sortOverride = 'newest';
+      renderAll();
+    });
+
+    els.channelTabPopular.addEventListener('click', () => {
+      state.sortOverride = 'popular';
+      renderAll();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+      if (e.key === '/' && !isTyping) {
+        e.preventDefault();
+        els.searchInput.focus();
+      } else if (e.key === 'Escape' && document.activeElement === els.searchInput) {
+        clearYouTubeSearch();
+        els.searchInput.blur();
+        renderAll();
+      }
+    });
+
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === 'local') {
+        if (changes.feedCache) {
+          state.cache = changes.feedCache.newValue || { videosByChannel: {}, errors: {}, lastFetchedAt: 0 };
+          renderAll();
+        }
+        if (changes.watchedVideos) {
+          state.watchedMap = changes.watchedVideos.newValue || {};
+          renderAll();
+        }
+        if (changes.likedVideos) {
+          state.likedMap = changes.likedVideos.newValue || {};
+          renderAll();
+        }
+        if (changes.watchLater) {
+          state.watchLaterMap = changes.watchLater.newValue || {};
+          renderAll();
+        }
+      } else if (areaName === 'sync') {
+        loadFeed({ forceRefresh: false });
+      }
+    });
+  }
+
+  bindEvents();
+  loadFeed({ forceRefresh: false }).then(() => {
+    const initialQuery = urlParams.get('q');
+    if (initialQuery && initialQuery.trim()) {
+      runYouTubeSearch(initialQuery);
+    }
+  });
+}
