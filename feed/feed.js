@@ -723,3 +723,148 @@ if (
       empty.className = 'empty-state';
       const h2 = document.createElement('h2');
       h2.textContent = 'No channels added yet';
+      const p = document.createElement('p');
+      p.textContent = 'Add the YouTube channels you want to follow in Settings to build your feed.';
+      const cta = document.createElement('a');
+      cta.className = 'cta-btn';
+      cta.href = '../dashboard/index.html';
+      cta.textContent = 'Add channels';
+      empty.appendChild(h2);
+      empty.appendChild(p);
+      empty.appendChild(cta);
+      els.feedContainer.appendChild(empty);
+      els.syncStatus.textContent = 'No channels configured';
+      return;
+    }
+
+    if (activeSingle) {
+      ensureSingleChannelEnriched(activeSingle);
+    }
+
+    const items = buildFeedItems({
+      settings: state.settings,
+      cache: state.cache,
+      watchedMap: state.watchedMap,
+      likedMap: state.likedMap,
+      watchLaterMap: state.watchLaterMap,
+      groupFilter: state.groupFilter,
+      channelFilter: activeSingle?.id || '',
+      navMode: state.navMode,
+      sortOverride: state.sortOverride,
+      searchQuery: state.searchQuery,
+      hideWatched: state.hideWatched
+    });
+
+    currentRenderedItems = items;
+    els.markAllWatchedBtn.disabled = items.every((v) => v.isWatched);
+    renderChannelHeader(activeSingle, items.length);
+
+    const syncedText = state.cache?.lastFetchedAt
+      ? `Updated ${formatRelativeTime(state.cache.lastFetchedAt)}`
+      : 'Not synced';
+    els.syncStatus.textContent = `${syncedText} · ${items.length} videos`;
+
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      const h2 = document.createElement('h2');
+      const noChannels = (state.settings?.channels?.length || 0) === 0;
+      const emptyHeadings = {
+        history: 'No watch history yet',
+        liked: 'No liked videos yet',
+        watchLater: 'No saved videos yet',
+        home: noChannels ? 'No subscribed channels found' : 'No videos to show'
+      };
+      const emptyMsgs = {
+        history: 'Videos you watch inside Zero Noise will appear here.',
+        liked: 'Videos you like on the watch page will appear here.',
+        watchLater: 'Videos you save to Watch later will appear here.',
+        home: noChannels
+          ? 'Sign in to YouTube in this browser and click Refresh, or add channels in Settings.'
+          : 'Try adjusting your filters or refreshing the feed.'
+      };
+      h2.textContent = emptyHeadings[state.navMode] || emptyHeadings.home;
+      const p = document.createElement('p');
+      p.textContent = emptyMsgs[state.navMode] || emptyMsgs.home;
+      empty.appendChild(h2);
+      empty.appendChild(p);
+      els.feedContainer.appendChild(empty);
+      return;
+    }
+
+    visibleLimit = PAGE_SIZE;
+    if (loadMoreObserver) {
+      loadMoreObserver.disconnect();
+      loadMoreObserver = null;
+    }
+
+    let renderedCount = 0;
+    let lastChannelId = null;
+
+    function appendNextBatch() {
+      const nextSlice = items.slice(renderedCount, renderedCount + PAGE_SIZE);
+      if (nextSlice.length === 0) return;
+
+      const frag = document.createDocumentFragment();
+      for (const video of nextSlice) {
+        if (sortOrder === 'byChannel' && !activeSingle && video.channelId !== lastChannelId) {
+          lastChannelId = video.channelId;
+          const heading = document.createElement('h2');
+          heading.className = 'grid-section-title';
+          heading.textContent = video.channelName;
+          frag.appendChild(heading);
+        }
+        frag.appendChild(createVideoCard(video, channelMap, Boolean(activeSingle)));
+      }
+      renderedCount += nextSlice.length;
+
+      const existingMore = document.getElementById('loadMoreWrap');
+      if (existingMore) {
+        els.feedContainer.insertBefore(frag, existingMore);
+      } else {
+        els.feedContainer.appendChild(frag);
+      }
+
+      if (renderedCount >= items.length) {
+        document.getElementById('loadMoreWrap')?.remove();
+        if (loadMoreObserver) {
+          loadMoreObserver.disconnect();
+          loadMoreObserver = null;
+        }
+      }
+    }
+
+    appendNextBatch();
+
+    if (renderedCount < items.length) {
+      const moreWrap = document.createElement('div');
+      moreWrap.id = 'loadMoreWrap';
+      moreWrap.className = 'load-more-wrap';
+
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'yt-pill-btn';
+      moreBtn.textContent = `Show more (${items.length - renderedCount} remaining)`;
+      moreBtn.addEventListener('click', () => {
+        appendNextBatch();
+        moreBtn.textContent = `Show more (${items.length - renderedCount} remaining)`;
+      });
+      moreWrap.appendChild(moreBtn);
+      els.feedContainer.appendChild(moreWrap);
+
+      if (typeof IntersectionObserver !== 'undefined') {
+        loadMoreObserver = new IntersectionObserver(
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              appendNextBatch();
+              if (renderedCount < items.length) {
+                moreBtn.textContent = `Show more (${items.length - renderedCount} remaining)`;
+              }
+            }
+          },
+          { rootMargin: '300px' }
+        );
+        loadMoreObserver.observe(moreWrap);
+      }
+    }
+  }
