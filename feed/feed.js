@@ -433,3 +433,148 @@ if (
       );
     }
 
+    els.chipList.appendChild(
+      makeChip('All', state.groupFilter === 'all' && activeSort !== 'popular', () => {
+        state.groupFilter = 'all';
+        state.sortOverride = 'newest';
+        renderAll();
+      })
+    );
+
+    els.chipList.appendChild(
+      makeChip('Latest', activeSort === 'newest' && state.groupFilter === 'all', () => {
+        state.sortOverride = 'newest';
+        renderAll();
+      })
+    );
+
+    els.chipList.appendChild(
+      makeChip('Popular', activeSort === 'popular', () => {
+        state.sortOverride = 'popular';
+        renderAll();
+      })
+    );
+
+    for (const g of groups) {
+      if (g.id === 'uncategorized') continue;
+      els.chipList.appendChild(
+        makeChip(g.name, state.groupFilter === g.id, () => {
+          state.groupFilter = g.id;
+          renderAll();
+        })
+      );
+    }
+  }
+
+  function renderChannelHeader(channel, videoCount) {
+    if (!channel) {
+      els.channelHeader.hidden = true;
+      return;
+    }
+
+    els.channelHeader.hidden = false;
+    els.channelHeaderAvatarWrap.replaceChildren(
+      createAvatarEl(channel, 'channel-header-avatar', 'channel-header-avatar-fallback')
+    );
+    els.channelHeaderName.textContent = channel.name || channel.id;
+
+    const metaParts = [];
+    if (channel.handle) metaParts.push(channel.handle);
+    metaParts.push(`${videoCount} ${videoCount === 1 ? 'video' : 'videos'}`);
+    els.channelHeaderMeta.textContent = metaParts.join(' · ');
+    els.channelExternalLink.href = `https://www.youtube.com/channel/${encodeURIComponent(channel.id)}`;
+
+    const activeSort = state.sortOverride || state.settings?.feed?.sortOrder || 'newest';
+    const isPopular = activeSort === 'popular';
+    els.channelTabLatest.classList.toggle('active', !isPopular);
+    els.channelTabPopular.classList.toggle('active', isPopular);
+  }
+
+  function renderErrors() {
+    const errorEntries = Object.values(state.cache?.errors || {});
+    if (errorEntries.length === 0) {
+      els.errorBanner.hidden = true;
+      els.errorBanner.textContent = '';
+      return;
+    }
+
+    els.errorBanner.hidden = false;
+    const totalChannels = state.settings?.channels?.length || 0;
+    const hasAnyVideos = Object.values(state.cache?.videosByChannel || {}).some(
+      (list) => Array.isArray(list) && list.length > 0
+    );
+
+    if (!hasAnyVideos && totalChannels > 0 && errorEntries.length >= totalChannels) {
+      els.errorBanner.textContent =
+        'Unable to reach YouTube RSS feeds. Check your internet connection or VPN and click Refresh.';
+      return;
+    }
+
+    if (errorEntries.length > 3) {
+      const sample = errorEntries
+        .slice(0, 3)
+        .map((e) => e.channelName)
+        .join(', ');
+      els.errorBanner.textContent = `${errorEntries.length} channels could not be refreshed (${sample}, and ${errorEntries.length - 3} more).`;
+      return;
+    }
+
+    const summary = errorEntries
+      .map((e) => `${e.channelName}: ${e.message}`)
+      .join(' · ');
+    els.errorBanner.textContent = `Some channels could not be refreshed: ${summary}`;
+  }
+
+  function createVideoCard(video, channelMap, hideAvatar) {
+    const channel = channelMap.get(video.channelId) || {
+      id: video.channelId,
+      name: video.channelName,
+      avatar: video.channelAvatar
+    };
+
+    const card = document.createElement('article');
+    card.className = `video-card${video.isWatched && state.navMode !== 'history' ? ' is-watched' : ''}`;
+
+    const watchHref = video.watchUrl || `https://www.youtube.com/watch?v=${encodeURIComponent(video.id)}`;
+
+    const thumbBox = document.createElement('a');
+    thumbBox.className = 'thumb-box';
+    thumbBox.href = watchHref;
+    thumbBox.addEventListener('click', () => markOpenedWatched(video.id));
+
+    const img = document.createElement('img');
+    const useRandomFrame = state.settings?.filters?.randomFrameThumbnails !== false;
+    applyThumbnailImage(img, video, useRandomFrame, state.sessionSeed);
+    img.alt = video.title;
+    img.loading = 'lazy';
+    thumbBox.appendChild(img);
+
+    const durText = formatDuration(video.durationSeconds);
+    if (durText) {
+      const dur = document.createElement('span');
+      dur.className = 'duration-badge';
+      dur.textContent = durText;
+      thumbBox.appendChild(dur);
+    }
+
+    const watchBtn = document.createElement('button');
+    watchBtn.type = 'button';
+    watchBtn.className = 'thumb-watch-btn';
+    watchBtn.title = video.isWatched ? 'Mark as unwatched' : 'Mark as watched';
+    watchBtn.setAttribute('aria-label', watchBtn.title);
+    watchBtn.innerHTML = video.isWatched
+      ? '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>'
+      : '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+    watchBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      handleToggleWatched(video);
+    });
+    thumbBox.appendChild(watchBtn);
+
+    const isSaved = Boolean(state.watchLaterMap[video.id]);
+    const saveBtn = document.createElement('button');
+    saveBtn.type = 'button';
+    saveBtn.className = `thumb-watch-btn thumb-save-btn${isSaved ? ' is-saved' : ''}`;
+    saveBtn.title = isSaved ? 'Remove from Watch later' : 'Save to Watch later';
+    saveBtn.setAttribute('aria-label', saveBtn.title);
