@@ -331,3 +331,169 @@ body {
 .main-area {
   flex: 1;
   min-width: 0;
+  padding: 8px 24px 48px;
+}
+
+/* Channel header (single channel view) */
+.channel-header {
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.channel-header[hidden] {
+  display: none;
+}
+
+.channel-header-top {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 0 20px;
+  flex-wrap: wrap;
+}
+
+.channel-header-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.channel-header-avatar-fallback {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 32px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.channel-header-info {
+  flex: 1;
+  min-width: 200px;
+}
+
+.channel-header-name {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.channel-header-meta {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.channel-tabs {
+  display: flex;
+  gap: 24px;
+}
+
+.channel-tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 10px 4px;
+  cursor: pointer;
+}
+
+.channel-tab:hover {
+  color: var(--text);
+}
+
+.channel-tab.active {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+/* Chips bar */
+.chip-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.chip-bar[hidden] {
+  display: none;
+}
+
+.chip-list {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  appearance: none;
+  background: var(--chip-bg);
+  color: var(--text);
+  border: none;
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: background-color 0.15s;
+}
+
+.chip:hover {
+  background: var(--chip-hover);
+}
+
+.chip.active {
+  background: var(--chip-active-bg);
+  color: var(--chip-active-text);
+}
+
+/* Filter drawer */
+.filters-drawer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  background: var(--surface-2);
+  border-radius: 12px;
+}
+
+.filters-drawer[hidden] {
+  display: none;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drawer-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.drawer-check input {
+  width: 16px;
