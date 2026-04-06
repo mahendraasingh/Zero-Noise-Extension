@@ -288,3 +288,148 @@ if (
       state.sortOverride = 'newest';
     }
     renderAll();
+  }
+
+  function openChannelFromCard(channel) {
+    if (!channel?.id) return;
+    const isSubscribed = (state.settings?.channels || []).some((c) => c.id === channel.id);
+    if (isSubscribed) {
+      selectChannel(channel.id);
+    } else {
+      window.open(
+        `https://www.youtube.com/channel/${encodeURIComponent(channel.id)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    }
+  }
+
+  function renderSidebar() {
+    const channels = state.settings?.channels || [];
+    const groups = state.settings?.groups || [];
+    const activeSingle = getActiveSingleChannel();
+
+    els.navHomeBtn.classList.toggle(
+      'active',
+      state.navMode === 'home' && !state.selectedChannelId && state.groupFilter === 'all' && !state.youtubeSearch.active
+    );
+    els.navLikedBtn.classList.toggle('active', state.navMode === 'liked' && !state.youtubeSearch.active);
+    els.navHistoryBtn.classList.toggle('active', state.navMode === 'history' && !state.youtubeSearch.active);
+    els.navWatchLaterBtn.classList.toggle('active', state.navMode === 'watchLater' && !state.youtubeSearch.active);
+
+    els.sidebarChannels.replaceChildren();
+    for (const ch of channels) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `nav-item${!state.youtubeSearch.active && activeSingle?.id === ch.id && state.selectedChannelId === ch.id ? ' active' : ''}`;
+      btn.appendChild(createAvatarEl(ch, 'nav-avatar', 'nav-avatar-fallback'));
+      const nameSpan = document.createElement('span');
+      nameSpan.textContent = ch.name || ch.id;
+      btn.appendChild(nameSpan);
+      btn.addEventListener('click', () => selectChannel(ch.id));
+      els.sidebarChannels.appendChild(btn);
+    }
+
+    els.sidebarCategories.replaceChildren();
+    for (const group of groups) {
+      if (group.enabled === false) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `nav-item${!state.youtubeSearch.active && state.navMode === 'home' && !state.selectedChannelId && state.groupFilter === group.id ? ' active' : ''}`;
+      btn.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>`;
+      const span = document.createElement('span');
+      span.textContent = group.name;
+      btn.appendChild(span);
+      btn.addEventListener('click', () => {
+        clearYouTubeSearch();
+        state.navMode = 'home';
+        state.selectedChannelId = '';
+        state.groupFilter = group.id;
+        renderAll();
+      });
+      els.sidebarCategories.appendChild(btn);
+    }
+  }
+
+  function renderChips() {
+    if (state.youtubeSearch.active) {
+      els.chipBar.hidden = false;
+      els.chipList.replaceChildren();
+      const makeSearchChip = (label, isActive, onClick) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip${isActive ? ' active' : ''}`;
+        btn.textContent = label;
+        btn.addEventListener('click', onClick);
+        return btn;
+      };
+      els.chipList.appendChild(
+        makeSearchChip('Back to Feed', false, () => {
+          clearYouTubeSearch();
+          renderAll();
+        })
+      );
+      els.chipList.appendChild(
+        makeSearchChip('Relevance', state.youtubeSearch.sort === 'relevance', () => {
+          state.youtubeSearch.sort = 'relevance';
+          renderAll();
+        })
+      );
+      els.chipList.appendChild(
+        makeSearchChip('Latest', state.youtubeSearch.sort === 'newest', () => {
+          state.youtubeSearch.sort = 'newest';
+          renderAll();
+        })
+      );
+      els.chipList.appendChild(
+        makeSearchChip('Popular', state.youtubeSearch.sort === 'popular', () => {
+          state.youtubeSearch.sort = 'popular';
+          renderAll();
+        })
+      );
+      return;
+    }
+
+    const activeSingle = getActiveSingleChannel();
+    if (activeSingle || state.navMode !== 'home') {
+      els.chipBar.hidden = Boolean(activeSingle);
+      if (activeSingle) return;
+    } else {
+      els.chipBar.hidden = false;
+    }
+
+    const groups = (state.settings?.groups || []).filter((g) => g.enabled !== false);
+    const activeSort = state.sortOverride || state.settings?.feed?.sortOrder || 'newest';
+
+    els.chipList.replaceChildren();
+
+    const makeChip = (label, isActive, onClick) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `chip${isActive ? ' active' : ''}`;
+      btn.textContent = label;
+      btn.addEventListener('click', onClick);
+      return btn;
+    };
+
+    if (state.navMode === 'history') {
+      els.chipList.appendChild(makeChip('History', true, () => {}));
+      return;
+    }
+    if (state.navMode === 'liked') {
+      els.chipList.appendChild(makeChip('Liked videos', true, () => {}));
+      return;
+    }
+    if (state.navMode === 'watchLater') {
+      els.chipList.appendChild(makeChip('Watch later', true, () => {}));
+      return;
+    }
+
+    if (state.searchQuery.trim()) {
+      els.chipList.appendChild(
+        makeChip(`Search YouTube for "${state.searchQuery.trim()}"`, false, () => {
+          runYouTubeSearch(state.searchQuery);
+        })
+      );
+    }
+
