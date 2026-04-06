@@ -101,3 +101,105 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l4 2"></path>
+          </svg>
+          <span>History</span>
+        </button>
+        <button id="navWatchLaterBtn" class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <polyline points="12 7 12 12 15 15"></polyline>
+          </svg>
+          <span>Watch later</span>
+        </button>
+        <a class="nav-item" href="../dashboard/index.html">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-heading">Channels</div>
+      <div id="sidebarChannels" class="nav-section"></div>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="sidebar-heading">Categories</div>
+      <div id="sidebarCategories" class="nav-section"></div>
+    </aside>
+
+    <main class="main-area">
+      <!-- Channel header shown when a single channel is active -->
+      <section id="channelHeader" class="channel-header" hidden>
+        <div class="channel-header-top">
+          <div id="channelHeaderAvatarWrap" class="channel-header-avatar-wrap"></div>
+          <div class="channel-header-info">
+            <h1 id="channelHeaderName" class="channel-header-name"></h1>
+            <div id="channelHeaderMeta" class="channel-header-meta"></div>
+          </div>
+          <a id="channelExternalLink" class="yt-pill-btn" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+        </div>
+        <div class="channel-tabs">
+          <button id="channelTabLatest" class="channel-tab active" type="button" data-sort="newest">Latest</button>
+          <button id="channelTabPopular" class="channel-tab" type="button" data-sort="popular">Popular</button>
+        </div>
+      </section>
+
+      <!-- Chip / Filter bar -->
+      <section id="chipBar" class="chip-bar" aria-label="Feed filters">
+        <button id="filtersDrawerBtn" class="chip chip-filters" type="button" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+            <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
+            <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+            <circle cx="10" cy="18" r="2" fill="currentColor"></circle>
+          </svg>
+          <span>Filters</span>
+        </button>
+        <div id="chipList" class="chip-list"></div>
+      </section>
+
+      <!-- Expandable clean filter drawer -->
+      <section id="filtersDrawer" class="filters-drawer" hidden>
+        <div class="drawer-item">
+          <label class="drawer-check">
+            <input id="hideWatchedCheckbox" type="checkbox" checked>
+            <span>Hide watched videos</span>
+          </label>
+        </div>
+        <div class="drawer-item">
+          <label class="drawer-label" for="sortSelect">Sort</label>
+          <select id="sortSelect" class="drawer-select">
+            <option value="newest">Newest</option>
+            <option value="popular">Popular</option>
+            <option value="byChannel">By channel</option>
+          </select>
+        </div>
+        <div class="drawer-item">
+          <label class="drawer-label" for="viewSelect">Layout</label>
+          <select id="viewSelect" class="drawer-select">
+            <option value="grid">Grid</option>
+            <option value="list">List</option>
+          </select>
+        </div>
+        <div class="drawer-item">
+          <button id="markAllWatchedBtn" class="yt-pill-btn" type="button">Mark all as watched</button>
+        </div>
+        <div id="syncStatus" class="drawer-status"></div>
+      </section>
+
+      <div id="errorBanner" class="error-banner" hidden></div>
+
+      <section id="feedContainer" class="video-grid" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <script type="module" src="feed.js"></script>
+</body>
+</html>
