@@ -578,3 +578,148 @@ if (
     saveBtn.className = `thumb-watch-btn thumb-save-btn${isSaved ? ' is-saved' : ''}`;
     saveBtn.title = isSaved ? 'Remove from Watch later' : 'Save to Watch later';
     saveBtn.setAttribute('aria-label', saveBtn.title);
+    saveBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 15"></polyline></svg>';
+    saveBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      handleToggleWatchLater(video);
+    });
+    thumbBox.appendChild(saveBtn);
+
+    const details = document.createElement('div');
+    details.className = 'card-details';
+
+    if (!hideAvatar) {
+      const avatarBtn = document.createElement('button');
+      avatarBtn.type = 'button';
+      avatarBtn.className = 'card-avatar-btn';
+      avatarBtn.title = `Open ${channel.name}`;
+      avatarBtn.appendChild(createAvatarEl(channel, 'card-avatar', 'card-avatar-fallback'));
+      avatarBtn.addEventListener('click', () => openChannelFromCard(channel));
+      details.appendChild(avatarBtn);
+    }
+
+    const textCol = document.createElement('div');
+    textCol.className = 'card-text';
+
+    const titleLink = document.createElement('a');
+    titleLink.className = 'card-title';
+    titleLink.href = watchHref;
+    titleLink.textContent = video.title;
+    titleLink.addEventListener('click', () => markOpenedWatched(video.id));
+    textCol.appendChild(titleLink);
+
+    if (!hideAvatar) {
+      const chBtn = document.createElement('button');
+      chBtn.type = 'button';
+      chBtn.className = 'card-channel-link';
+      chBtn.textContent = video.channelName;
+      chBtn.addEventListener('click', () => openChannelFromCard(channel));
+      textCol.appendChild(chBtn);
+    }
+
+    const metaParts = [];
+    const viewsText = formatViews(video.views);
+    if (viewsText) metaParts.push(viewsText);
+    const timeText = video.publishedText || formatRelativeTime(video.publishedMs);
+    if (timeText) metaParts.push(timeText);
+
+    if (metaParts.length > 0) {
+      const meta = document.createElement('div');
+      meta.className = 'card-meta';
+      meta.textContent = metaParts.join(' · ');
+      textCol.appendChild(meta);
+    }
+
+    details.appendChild(textCol);
+    card.appendChild(thumbBox);
+    card.appendChild(details);
+    return card;
+  }
+
+  function renderFeed() {
+    const channels = state.settings?.channels || [];
+    const channelsCount = channels.length;
+    const channelMap = new Map(channels.map((c) => [c.id, c]));
+    const activeSingle = getActiveSingleChannel();
+    const viewMode = state.settings?.feed?.viewMode === 'list' ? 'list' : 'grid';
+    const sortOrder = state.sortOverride || state.settings?.feed?.sortOrder || 'newest';
+
+    els.feedContainer.className = `video-grid${viewMode === 'list' ? ' is-list' : ''}`;
+    els.feedContainer.replaceChildren();
+    renderErrors();
+
+    if (state.youtubeSearch.active) {
+      renderChannelHeader(null, 0);
+      if (state.youtubeSearch.loading) {
+        els.syncStatus.textContent = `Searching YouTube for "${state.youtubeSearch.query}"...`;
+        const loadingBox = document.createElement('div');
+        loadingBox.className = 'empty-state';
+        const h2 = document.createElement('h2');
+        h2.textContent = `Searching YouTube for "${state.youtubeSearch.query}"`;
+        const p = document.createElement('p');
+        p.textContent = 'Fetching search results...';
+        loadingBox.appendChild(h2);
+        loadingBox.appendChild(p);
+        els.feedContainer.appendChild(loadingBox);
+        return;
+      }
+
+      if (state.youtubeSearch.error) {
+        els.syncStatus.textContent = state.youtubeSearch.error;
+        const errBox = document.createElement('div');
+        errBox.className = 'empty-state';
+        const h2 = document.createElement('h2');
+        h2.textContent = 'Search failed';
+        const p = document.createElement('p');
+        p.textContent = state.youtubeSearch.error;
+        errBox.appendChild(h2);
+        errBox.appendChild(p);
+        els.feedContainer.appendChild(errBox);
+        return;
+      }
+
+      let searchItems = state.youtubeSearch.videos.map((v) => ({
+        ...v,
+        isWatched: Boolean(state.watchedMap[v.id])
+      }));
+      if (state.hideWatched) {
+        searchItems = searchItems.filter((v) => !v.isWatched);
+      }
+      if (state.youtubeSearch.sort === 'newest') {
+        searchItems.sort((a, b) => (b.publishedMs || 0) - (a.publishedMs || 0));
+      } else if (state.youtubeSearch.sort === 'popular') {
+        searchItems.sort((a, b) => (b.views || 0) - (a.views || 0));
+      }
+
+      currentRenderedItems = searchItems;
+      els.markAllWatchedBtn.disabled = searchItems.every((v) => v.isWatched);
+      els.syncStatus.textContent = `YouTube search · ${searchItems.length} results for "${state.youtubeSearch.query}"`;
+
+      if (searchItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        const h2 = document.createElement('h2');
+        h2.textContent = 'No search results found';
+        const p = document.createElement('p');
+        p.textContent = `No videos matched "${state.youtubeSearch.query}". Try a different search term.`;
+        empty.appendChild(h2);
+        empty.appendChild(p);
+        els.feedContainer.appendChild(empty);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const video of searchItems) {
+        frag.appendChild(createVideoCard(video, channelMap, false));
+      }
+      els.feedContainer.appendChild(frag);
+      return;
+    }
+
+    if (channelsCount === 0) {
+      renderChannelHeader(null, 0);
+      const empty = document.createElement('div');
+      empty.className = 'empty-state';
+      const h2 = document.createElement('h2');
+      h2.textContent = 'No channels added yet';
