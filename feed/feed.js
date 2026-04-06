@@ -868,3 +868,148 @@ if (
       }
     }
   }
+
+  function renderThumbnailToggle() {
+    if (!els.thumbnailToggleBtn) return;
+    const isFrames = state.settings?.filters?.randomFrameThumbnails !== false;
+    els.thumbnailToggleBtn.classList.toggle('is-active', isFrames);
+    els.thumbnailToggleBtn.setAttribute('aria-pressed', String(isFrames));
+    els.thumbnailToggleBtn.title = isFrames
+      ? 'Random video frame thumbnails: On (click for original)'
+      : 'Original creator thumbnails: On (click for random frames)';
+    if (els.thumbnailToggleLabel) {
+      els.thumbnailToggleLabel.textContent = isFrames ? 'Frames' : 'Thumbnails';
+    }
+  }
+
+  function renderAll() {
+    const feedCfg = state.settings?.feed || {};
+    applyTheme(feedCfg.theme);
+    renderThumbnailToggle();
+    els.sortSelect.value = state.sortOverride || feedCfg.sortOrder || 'newest';
+    els.viewSelect.value = feedCfg.viewMode === 'list' ? 'list' : 'grid';
+    renderSidebar();
+    renderChips();
+    renderFeed();
+  }
+
+  function markOpenedWatched(videoId) {
+    if (!videoId || state.watchedMap[videoId]) return;
+    const nextMap = { ...state.watchedMap, [videoId]: Date.now() };
+    state.watchedMap = nextMap;
+    chrome.storage.local.set({ watchedVideos: nextMap }).catch(() => {});
+  }
+
+  async function handleMarkVisibleWatched() {
+    const unwatched = currentRenderedItems.filter((v) => !v.isWatched);
+    if (unwatched.length === 0) return;
+    const nextMap = { ...state.watchedMap };
+    const now = Date.now();
+    for (const v of unwatched) {
+      nextMap[v.id] = now;
+    }
+    state.watchedMap = nextMap;
+    await chrome.storage.local.set({ watchedVideos: nextMap });
+    renderAll();
+  }
+
+  async function handleToggleWatchLater(video) {
+    const nextSaved = !state.watchLaterMap[video.id];
+    try {
+      const res = await sendMessage({
+        type: 'SET_WATCH_LATER',
+        videoId: video.id,
+        saved: nextSaved
+      });
+      state.watchLaterMap = res.watchLater;
+      renderAll();
+    } catch (err) {
+      els.syncStatus.textContent = err.message;
+    }
+  }
+
+  async function handleToggleWatched(video) {
+    const nextWatched = !video.isWatched;
+    try {
+      const res = await sendMessage({
+        type: 'SET_WATCHED',
+        videoId: video.id,
+        watched: nextWatched
+      });
+      state.watchedMap = res.watched;
+      renderAll();
+    } catch (err) {
+      els.syncStatus.textContent = err.message;
+    }
+  }
+
+  async function loadFeed({ forceRefresh = false } = {}) {
+    els.refreshBtn.disabled = true;
+    els.refreshBtn.classList.add('is-spinning');
+    try {
+      if (forceRefresh) {
+        state.enrichedChannels.clear();
+        state.sessionSeed = Math.floor(Math.random() * 100000);
+      }
+      const res = await sendMessage({ type: 'GET_FEED', forceRefresh });
+      state.settings = res.settings;
+      state.cache = res.cache;
+      state.watchedMap = res.watched || {};
+      state.likedMap = res.liked || {};
+      state.watchLaterMap = res.watchLater || {};
+
+      // Fallback: if service worker fetch returned 0 videos with errors, retry from foreground tab
+      const hasAnyVideos = Object.values(state.cache?.videosByChannel || {}).some(
+        (list) => Array.isArray(list) && list.length > 0
+      );
+      if (!hasAnyVideos && (state.settings?.channels?.length || 0) > 0) {
+        const directCache = await fetchAllChannelFeeds(state.settings.channels, { concurrency: 4 });
+        if (Object.keys(directCache.videosByChannel).length > 0) {
+          state.cache = directCache;
+          await saveFeedCache(directCache);
+        }
+      }
+
+      renderAll();
+    } catch (err) {
+      els.syncStatus.textContent = err.message;
+    } finally {
+      els.refreshBtn.disabled = false;
+      els.refreshBtn.classList.remove('is-spinning');
+    }
+  }
+
+  async function updateFeedPreference(patch) {
+    try {
+      const res = await sendMessage({ type: 'UPDATE_FEED_SETTINGS', feed: patch });
+      state.settings = res.settings;
+      renderAll();
+    } catch (err) {
+      els.syncStatus.textContent = err.message;
+    }
+  }
+
+  function bindEvents() {
+    els.menuToggleBtn.addEventListener('click', () => {
+      if (window.innerWidth <= 900) {
+        els.layout.classList.toggle('sidebar-open-mobile');
+      } else {
+        els.layout.classList.toggle('sidebar-collapsed');
+      }
+    });
+
+    els.brandHomeLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      selectHome();
+    });
+
+    els.navHomeBtn.addEventListener('click', selectHome);
+
+    els.navLikedBtn.addEventListener('click', () => {
+      clearYouTubeSearch();
+      state.navMode = 'liked';
+      state.selectedChannelId = '';
+      state.groupFilter = 'all';
+      renderAll();
+    });
+
