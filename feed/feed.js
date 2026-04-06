@@ -143,3 +143,148 @@ if (
     img.className = sizeClass;
     img.src = channel.avatar;
     img.alt = channel.name || '';
+    img.loading = 'lazy';
+    img.addEventListener('error', () => img.replaceWith(makeFallback()));
+    return img;
+  }
+
+  function getActiveSingleChannel() {
+    const channels = state.settings?.channels || [];
+    if (state.navMode !== 'home') return null;
+    if (state.selectedChannelId) {
+      return channels.find((c) => c.id === state.selectedChannelId) || null;
+    }
+    if (channels.length === 1) {
+      return channels[0];
+    }
+    return null;
+  }
+
+  async function ensureSingleChannelEnriched(channel) {
+    if (!channel || state.enrichedChannels.has(channel.id)) return;
+    state.enrichedChannels.add(channel.id);
+    try {
+      const res = await sendMessage({
+        type: 'GET_CHANNEL_VIDEOS',
+        channelId: channel.id
+      });
+      if (res.cache) {
+        state.cache = res.cache;
+        renderAll();
+      }
+    } catch {
+      // Keep cached RSS videos silently
+    }
+  }
+
+  function clearYouTubeSearch({ keepInput = false } = {}) {
+    state.youtubeSearch = {
+      active: false,
+      query: '',
+      loading: false,
+      error: '',
+      videos: [],
+      sort: 'relevance'
+    };
+    if (!keepInput) {
+      state.searchQuery = '';
+      els.searchInput.value = '';
+    }
+    if (window.location?.search) {
+      window.history?.replaceState?.(null, '', 'feed.html');
+    }
+  }
+
+  async function runYouTubeSearch(rawQuery) {
+    const clean = String(rawQuery || '').trim();
+    if (!clean) {
+      clearYouTubeSearch();
+      renderAll();
+      return;
+    }
+
+    state.searchQuery = clean;
+    els.searchInput.value = clean;
+    window.history?.replaceState?.(null, '', `feed.html?q=${encodeURIComponent(clean)}`);
+    state.navMode = 'home';
+    state.selectedChannelId = '';
+    state.groupFilter = 'all';
+    state.youtubeSearch = {
+      active: true,
+      query: clean,
+      loading: true,
+      error: '',
+      videos: [],
+      sort: 'relevance'
+    };
+    renderAll();
+
+    try {
+      const res = await sendMessage({ type: 'SEARCH_YOUTUBE', query: clean });
+      if (!state.youtubeSearch.active || state.youtubeSearch.query !== clean) return;
+      let videos = Array.isArray(res.videos) ? res.videos : [];
+      if (videos.length === 0) {
+        try {
+          const direct = await searchYouTubeVideos(clean);
+          if (direct.length > 0) {
+            videos = direct;
+          }
+        } catch {
+          // Keep empty result
+        }
+      }
+      state.youtubeSearch = {
+        active: true,
+        query: clean,
+        loading: false,
+        error: '',
+        videos,
+        sort: state.youtubeSearch.sort || 'relevance'
+      };
+      renderAll();
+    } catch (err) {
+      if (!state.youtubeSearch.active || state.youtubeSearch.query !== clean) return;
+      try {
+        const direct = await searchYouTubeVideos(clean);
+        state.youtubeSearch = {
+          active: true,
+          query: clean,
+          loading: false,
+          error: '',
+          videos: direct,
+          sort: state.youtubeSearch.sort || 'relevance'
+        };
+      } catch {
+        state.youtubeSearch = {
+          active: true,
+          query: clean,
+          loading: false,
+          error: err.message || 'Search failed.',
+          videos: [],
+          sort: 'relevance'
+        };
+      }
+      renderAll();
+    }
+  }
+
+  function selectHome() {
+    clearYouTubeSearch();
+    state.navMode = 'home';
+    state.selectedChannelId = '';
+    state.groupFilter = 'all';
+    state.sortOverride = '';
+    renderAll();
+  }
+
+  function selectChannel(channelId) {
+    clearYouTubeSearch();
+    state.navMode = 'home';
+    state.selectedChannelId = channelId;
+    state.groupFilter = 'all';
+    state.hideWatched = false;
+    els.hideWatchedCheckbox.checked = false;
+    if (state.sortOverride === 'byChannel') {
+      state.sortOverride = 'newest';
+    }
+    renderAll();
