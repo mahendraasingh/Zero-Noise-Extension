@@ -223,3 +223,116 @@ function renderUpNext() {
       : '';
 
   const items = buildFeedItems({
+    settings: state.settings,
+    cache: state.cache,
+    watchedMap: state.watchedMap,
+    channelFilter,
+    navMode: 'home',
+    sortOverride: state.sort,
+    hideWatched: false
+  });
+
+  els.upNextList.replaceChildren();
+
+  const filtered = items.filter((v) => v.id !== currentVideoId);
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No other videos available for this filter.';
+    els.upNextList.appendChild(empty);
+    return;
+  }
+
+  for (const video of filtered.slice(0, 20)) {
+    const card = document.createElement('a');
+    card.className = 'upnext-card';
+    card.href = `watch.html?v=${encodeURIComponent(video.id)}&c=${encodeURIComponent(video.channelId || '')}`;
+
+    const thumb = document.createElement('div');
+    thumb.className = 'upnext-thumb';
+    const img = document.createElement('img');
+    const useRandomFrame = state.settings?.filters?.randomFrameThumbnails !== false;
+    applyThumbnailImage(img, video, useRandomFrame, state.sessionSeed);
+    img.alt = video.title;
+    img.loading = 'lazy';
+    thumb.appendChild(img);
+
+    const durText = formatDuration(video.durationSeconds);
+    if (durText) {
+      const dur = document.createElement('span');
+      dur.className = 'duration-badge';
+      dur.textContent = durText;
+      thumb.appendChild(dur);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'upnext-info';
+
+    const title = document.createElement('div');
+    title.className = 'upnext-video-title';
+    title.textContent = video.title;
+
+    const channel = document.createElement('div');
+    channel.className = 'upnext-channel';
+    channel.textContent = video.channelName;
+
+    const metaParts = [];
+    const viewsText = formatViews(video.views);
+    if (viewsText) metaParts.push(viewsText);
+    const timeText = video.publishedText || formatRelativeTime(video.publishedMs);
+    if (timeText) metaParts.push(timeText);
+
+    const meta = document.createElement('div');
+    meta.className = 'upnext-meta';
+    meta.textContent = metaParts.join(' · ');
+
+    info.appendChild(title);
+    info.appendChild(channel);
+    info.appendChild(meta);
+
+    card.appendChild(thumb);
+    card.appendChild(info);
+    els.upNextList.appendChild(card);
+  }
+}
+
+function openShareModal() {
+  const shareUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(currentVideoId)}`;
+  const shareTitle = state.currentVideo?.title || 'Watch on YouTube';
+  els.shareUrlInput.value = shareUrl;
+  els.shareCopyStatus.textContent = '';
+
+  const encUrl = encodeURIComponent(shareUrl);
+  const encText = encodeURIComponent(shareTitle);
+
+  els.shareXLink.href = `https://twitter.com/intent/tweet?url=${encUrl}&text=${encText}`;
+  els.shareWhatsAppLink.href = `https://wa.me/?text=${encText}%20${encUrl}`;
+  els.shareLinkedInLink.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encUrl}`;
+  els.shareEmailLink.href = `mailto:?subject=${encText}&body=${encUrl}`;
+
+  els.shareModal.hidden = false;
+}
+
+function bindEvents() {
+  els.searchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = els.searchInput.value.trim();
+    window.location.href = q
+      ? `feed.html?q=${encodeURIComponent(q)}`
+      : 'feed.html';
+  });
+
+  els.themeToggleBtn.addEventListener('click', async () => {
+    const cur = state.settings?.feed?.theme === 'light' ? 'light' : 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    state.settings = await updateSettings((s) => {
+      s.feed = { ...s.feed, theme: next };
+      return s;
+    });
+    applyTheme(next);
+  });
+
+  if (els.thumbnailToggleBtn) {
+    els.thumbnailToggleBtn.addEventListener('click', async () => {
+      const cur = state.settings?.filters?.randomFrameThumbnails !== false;
+      const next = !cur;
