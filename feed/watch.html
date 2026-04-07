@@ -96,3 +96,101 @@
       <div class="watch-actions-bar">
         <div class="watch-channel">
           <a id="channelLink" class="watch-channel-link" href="feed.html">
+            <span id="channelAvatarWrap"></span>
+            <div>
+              <div id="channelName" class="watch-channel-name"></div>
+              <div id="channelHandle" class="watch-channel-handle"></div>
+            </div>
+          </a>
+        </div>
+
+        <div class="action-pills">
+          <button id="likeBtn" class="action-pill" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+            </svg>
+            <span id="likeBtnLabel">Like</span>
+          </button>
+
+          <button id="watchLaterBtn" class="action-pill" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 15"></polyline>
+            </svg>
+            <span id="watchLaterLabel">Watch later</span>
+          </button>
+
+          <button id="shareBtn" class="action-pill" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span>Share</span>
+          </button>
+
+          <button id="watchedBtn" class="action-pill" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="watchedBtnLabel">Watched</span>
+          </button>
+
+          <a id="openYouTubeLink" class="action-pill" target="_blank" rel="noopener noreferrer">
+            <span>Open on YouTube</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="description-box">
+        <div id="videoMetaLine" class="description-meta"></div>
+        <p id="videoDescription" class="description-text collapsed"></p>
+        <button id="toggleDescBtn" class="desc-toggle" type="button" hidden>Show more</button>
+      </div>
+    </section>
+
+    <aside class="watch-secondary" aria-label="Sorted Up Next feed">
+      <div class="upnext-header">
+        <h2 class="upnext-title">Your Feed</h2>
+        <div class="upnext-chips">
+          <button class="chip active" type="button" data-scope="all">All channels</button>
+          <button class="chip" type="button" data-scope="channel">This channel</button>
+          <button class="chip" type="button" data-sort="newest">Latest</button>
+          <button class="chip" type="button" data-sort="popular">Popular</button>
+        </div>
+      </div>
+      <div id="upNextList" class="upnext-list"></div>
+    </aside>
+  </main>
+
+  <!-- Share Modal -->
+  <div id="shareModal" class="share-modal" hidden role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="share-dialog">
+      <div class="share-dialog-head">
+        <h2 id="shareModalTitle">Share</h2>
+        <button id="closeShareBtn" class="icon-btn" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="share-links-row">
+        <a id="shareXLink" class="share-target" target="_blank" rel="noopener noreferrer">X</a>
+        <a id="shareWhatsAppLink" class="share-target" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <a id="shareLinkedInLink" class="share-target" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a id="shareEmailLink" class="share-target">Email</a>
+      </div>
+      <div class="share-copy-box">
+        <input id="shareUrlInput" type="text" readonly>
+        <button id="copyShareUrlBtn" class="cta-btn" type="button">Copy</button>
+      </div>
+      <div id="shareCopyStatus" class="share-status"></div>
+    </div>
+  </div>
+
+  <script type="module" src="watch.js"></script>
+</body>
+</html>
