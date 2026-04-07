@@ -336,3 +336,115 @@ function bindEvents() {
     els.thumbnailToggleBtn.addEventListener('click', async () => {
       const cur = state.settings?.filters?.randomFrameThumbnails !== false;
       const next = !cur;
+      els.thumbnailToggleBtn.disabled = true;
+      try {
+        state.settings = await updateSettings((s) => {
+          s.filters = { ...s.filters, randomFrameThumbnails: next };
+          return s;
+        });
+        renderThumbnailToggle();
+        renderUpNext();
+      } finally {
+        els.thumbnailToggleBtn.disabled = false;
+      }
+    });
+  }
+
+  els.likeBtn.addEventListener('click', async () => {
+    const next = !state.likedMap[currentVideoId];
+    state.likedMap = await setVideoLiked(currentVideoId, next);
+    renderActionStates();
+  });
+
+  els.watchLaterBtn.addEventListener('click', async () => {
+    const next = !state.watchLaterMap[currentVideoId];
+    state.watchLaterMap = await setVideoWatchLater(currentVideoId, next);
+    renderActionStates();
+  });
+
+  els.watchedBtn.addEventListener('click', async () => {
+    const next = !state.watchedMap[currentVideoId];
+    state.watchedMap = await setVideoWatched(currentVideoId, next);
+    renderActionStates();
+  });
+
+  els.shareBtn.addEventListener('click', openShareModal);
+  els.closeShareBtn.addEventListener('click', () => {
+    els.shareModal.hidden = true;
+  });
+  els.shareModal.addEventListener('click', (e) => {
+    if (e.target === els.shareModal) els.shareModal.hidden = true;
+  });
+
+  els.copyShareUrlBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(els.shareUrlInput.value);
+      els.shareCopyStatus.textContent = 'Link copied to clipboard.';
+    } catch {
+      els.shareCopyStatus.textContent = 'Select and copy the link above.';
+    }
+  });
+
+  els.toggleDescBtn.addEventListener('click', () => {
+    const collapsed = els.videoDescription.classList.toggle('collapsed');
+    els.toggleDescBtn.textContent = collapsed ? 'Show more' : 'Show less';
+  });
+
+  for (const btn of els.scopeButtons) {
+    btn.addEventListener('click', () => {
+      state.scope = btn.dataset.scope;
+      renderUpNext();
+    });
+  }
+
+  for (const btn of els.sortButtons) {
+    btn.addEventListener('click', () => {
+      state.sort = btn.dataset.sort;
+      renderUpNext();
+    });
+  }
+}
+
+async function init() {
+  if (!currentVideoId) {
+    window.location.replace('feed.html');
+    return;
+  }
+
+  bindEvents();
+
+  els.playerFrame.src = `https://www.youtube.com/embed/${encodeURIComponent(currentVideoId)}?autoplay=1&rel=0&playsinline=1`;
+
+  const [settings, cache, watched, liked, watchLater] = await Promise.all([
+    getSettings(),
+    getFeedCache(),
+    getWatchedVideos(),
+    getLikedVideos(),
+    getWatchLater()
+  ]);
+
+  state.settings = settings;
+  state.cache = cache;
+  state.watchedMap = watched || {};
+  state.likedMap = liked || {};
+  state.watchLaterMap = watchLater || {};
+
+  applyTheme(state.settings?.feed?.theme);
+  renderThumbnailToggle();
+  renderVideoDetails();
+  renderUpNext();
+
+  // Automatically record video as watched
+  if (!state.watchedMap[currentVideoId]) {
+    setVideoWatched(currentVideoId, true)
+      .then((nextWatched) => {
+        state.watchedMap = nextWatched;
+        renderActionStates();
+      })
+      .catch(() => {});
+  }
+}
+
+init().catch((err) => {
+  els.videoTitle.textContent = `Unable to load video: ${err.message}`;
+});
