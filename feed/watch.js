@@ -111,3 +111,115 @@ function createAvatar(channel) {
     const letter = (channel?.name || channel?.handle || 'C')
       .replace(/^@/, '')
       .charAt(0)
+      .toUpperCase();
+    span.textContent = letter || 'C';
+    return span;
+  };
+
+  if (!channel?.avatar) return makeFallback();
+  const img = document.createElement('img');
+  img.className = 'card-avatar';
+  img.src = channel.avatar;
+  img.alt = channel.name || '';
+  img.addEventListener('error', () => img.replaceWith(makeFallback()));
+  return img;
+}
+
+function findCurrentVideo() {
+  const channels = state.settings?.channels || [];
+  const channelMap = new Map(channels.map((c) => [c.id, c]));
+
+  for (const [chId, list] of Object.entries(state.cache?.videosByChannel || {})) {
+    const match = (list || []).find((v) => v.id === currentVideoId);
+    if (match) {
+      return {
+        video: match,
+        channel: channelMap.get(match.channelId || chId) || {
+          id: match.channelId || chId,
+          name: match.channelName || 'YouTube Channel',
+          handle: '',
+          avatar: ''
+        }
+      };
+    }
+  }
+
+  return {
+    video: {
+      id: currentVideoId,
+      channelId: hintChannelId,
+      channelName: channelMap.get(hintChannelId)?.name || 'YouTube Video',
+      title: 'Playing Video',
+      description: '',
+      watchUrl: `https://www.youtube.com/watch?v=${encodeURIComponent(currentVideoId)}`
+    },
+    channel: channelMap.get(hintChannelId) || null
+  };
+}
+
+function renderActionStates() {
+  const isLiked = Boolean(state.likedMap[currentVideoId]);
+  els.likeBtn.classList.toggle('is-active', isLiked);
+  els.likeBtn.setAttribute('aria-pressed', String(isLiked));
+  els.likeBtnLabel.textContent = isLiked ? 'Liked' : 'Like';
+
+  const isSaved = Boolean(state.watchLaterMap[currentVideoId]);
+  els.watchLaterBtn.classList.toggle('is-active', isSaved);
+  els.watchLaterBtn.setAttribute('aria-pressed', String(isSaved));
+  els.watchLaterLabel.textContent = isSaved ? 'Saved' : 'Watch later';
+
+  const isWatched = Boolean(state.watchedMap[currentVideoId]);
+  els.watchedBtn.classList.toggle('is-active', isWatched);
+  els.watchedBtn.setAttribute('aria-pressed', String(isWatched));
+  els.watchedBtnLabel.textContent = isWatched ? 'Watched' : 'Mark watched';
+}
+
+function renderVideoDetails() {
+  const { video, channel } = findCurrentVideo();
+  state.currentVideo = video;
+  state.currentChannel = channel;
+
+  document.title = video.title ? `${video.title} - Zero Noise` : 'Zero Noise';
+  els.videoTitle.textContent = video.title || 'YouTube Video';
+
+  const chId = channel?.id || video.channelId || '';
+  els.channelLink.href = chId ? `feed.html?channel=${encodeURIComponent(chId)}` : 'feed.html';
+  els.channelAvatarWrap.replaceChildren(createAvatar(channel || { name: video.channelName }));
+  els.channelName.textContent = channel?.name || video.channelName || 'Channel';
+  els.channelHandle.textContent = channel?.handle || '';
+
+  els.openYouTubeLink.href = `https://www.youtube.com/watch?v=${encodeURIComponent(currentVideoId)}`;
+
+  const metaParts = [];
+  const viewsText = formatViews(video.views);
+  if (viewsText) metaParts.push(viewsText);
+  const timeText = video.publishedText || formatRelativeTime(video.publishedMs);
+  if (timeText) metaParts.push(timeText);
+  els.videoMetaLine.textContent = metaParts.join(' · ') || 'Zero Noise player';
+
+  const desc = (video.description || '').trim();
+  els.videoDescription.textContent = desc || 'No description available in feed.';
+  if (desc.length > 220 || desc.split('\n').length > 3) {
+    els.toggleDescBtn.hidden = false;
+  } else {
+    els.toggleDescBtn.hidden = true;
+    els.videoDescription.classList.remove('collapsed');
+  }
+
+  renderActionStates();
+}
+
+function renderUpNext() {
+  for (const btn of els.scopeButtons) {
+    btn.classList.toggle('active', btn.dataset.scope === state.scope);
+  }
+  for (const btn of els.sortButtons) {
+    btn.classList.toggle('active', btn.dataset.sort === state.sort);
+  }
+
+  const channelFilter =
+    state.scope === 'channel' && state.currentChannel?.id
+      ? state.currentChannel.id
+      : '';
+
+  const items = buildFeedItems({
